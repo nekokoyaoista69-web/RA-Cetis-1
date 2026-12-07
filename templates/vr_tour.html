@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#8A1538">
+    <link rel="manifest" href="./manifest.json">
+    <title>Tour Virtual Completo - {{ plantel.nombre }}</title>
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/donmccurdy/aframe-extras@v6.1.1/dist/aframe-extras.min.js"></script>
+    <style>
+        :root {
+            --color-primary: #8A1538;
+            --color-primary-light: #A50034;
+            --color-primary-dark: #5A0C25;
+            --color-accent: #C6AA76;
+            --color-accent-light: #DDCBA4;
+            --color-text: #2D2529;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            background: #000;
+            overflow: hidden;
+        }
+
+        .vr-ui {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+        }
+
+        .vr-controls {
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            padding: 15px;
+            color: white;
+            backdrop-filter: blur(10px);
+            pointer-events: all;
+            min-width: 250px;
+        }
+
+        .tour-info {
+            background: rgba(138, 21, 56, 0.94);
+            border-radius: 15px;
+            padding: 15px;
+            color: white;
+            backdrop-filter: blur(10px);
+            pointer-events: all;
+            max-width: 300px;
+        }
+
+        .especialidad-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .especialidad-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .especialidad-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .especialidad-btn.active {
+            box-shadow: 0 0 20px rgba(255,255,255,0.5);
+            transform: scale(1.1);
+        }
+
+        /* Aplicar colores dinámicamente */
+        .especialidad-btn[data-color] {
+            background-color: var(--btn-color, var(--color-primary));
+        }
+
+        .area-list {
+            margin-top: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .area-btn {
+            display: block;
+            width: 100%;
+            padding: 8px 12px;
+            margin: 5px 0;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+
+        .area-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateX(5px);
+        }
+
+        .area-btn.current {
+            background: var(--color-accent-light);
+            color: var(--color-text);
+            font-weight: bold;
+        }
+
+        .navigation-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .nav-btn {
+            padding: 10px 15px;
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-btn:hover {
+            background: var(--color-primary-light);
+            transform: translateY(-2px);
+        }
+
+        .info-panel {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            color: white;
+            text-align: center;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .progress-bar {
+            width: 300px;
+            height: 6px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--color-accent);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .vr-ui {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .vr-controls, .tour-info {
+                margin-bottom: 10px;
+                min-width: auto;
+                max-width: none;
+            }
+            
+            .especialidad-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Estilos para elementos interactivos en VR */
+        .hotspot {
+            cursor: pointer;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Pantalla de carga -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-spinner"></div>
+        <h2>Cargando Tour Virtual</h2>
+        <p>Preparando la experiencia inmersiva del {{ plantel.nombre }}</p>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <p id="loadingText">Inicializando...</p>
+    </div>
+
+    <!-- Interfaz de usuario -->
+    <div class="vr-ui" id="vrUI" style="display: none;">
+        <div class="vr-controls">
+            <h3>🎮 Controles del Tour</h3>
+            
+            <div class="navigation-controls">
+                <button class="nav-btn" id="prevArea">
+                    <span>⬅️</span> Anterior
+                </button>
+                <button class="nav-btn" id="nextArea">
+                    Siguiente <span>➡️</span>
+                </button>
+                <button class="nav-btn" id="autoTour">
+                    <span>▶️</span> Auto
+                </button>
+            </div>
+
+            <h4>Especialidades:</h4>
+            <div class="especialidad-selector" id="especialidadSelector">
+                {% for esp_id, especialidad in especialidades.items() %}
+                <button class="especialidad-btn" 
+                        data-especialidad="{{ esp_id }}"
+                        data-color="{{ especialidad.color }}">
+                    {{ especialidad.nombre }}
+                </button>
+                {% endfor %}
+            </div>
+
+            <div class="area-list" id="areaList">
+                <!-- Se llena dinámicamente -->
+            </div>
+        </div>
+
+        <div class="tour-info">
+            <h3 id="currentTitle">{{ plantel.nombre }}</h3>
+            <div class="info-panel" id="currentInfo">
+                <p><strong>📍 Ubicación:</strong> {{ plantel.direccion }}</p>
+                <p><strong>👥 Estudiantes:</strong> {{ plantel.total_estudiantes }}</p>
+                <p><strong>👨‍🏫 Docentes:</strong> {{ plantel.total_docentes }}</p>
+                <p><strong>📅 Fundado:</strong> {{ plantel.año_fundacion }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Escena A-Frame -->
+    <a-scene embedded style="height: 100vh; width: 100vw;" 
+             vr-mode-ui="enabled: true" 
+             background="color: #001122"
+             id="vrScene">
+        
+        <!-- Assets -->
+        <a-assets>
+            <!-- Texturas y modelos se cargan dinámicamente -->
+            <a-mixin id="hotspot" 
+                     geometry="primitive: sphere; radius: 0.3" 
+                     material="color: #DDCBA4; opacity: 0.8; transparent: true"
+                     animation="property: rotation; to: 0 360 0; loop: true; dur: 4000"
+                     class="hotspot"></a-mixin>
+            
+            <!-- Sonidos ambientales -->
+            <audio id="ambientSound" preload="auto" loop>
+                <source src="./static/sounds/campus_ambient.mp3" type="audio/mpeg">
+            </audio>
+        </a-assets>
+
+        <!-- Iluminación -->
+        <a-light type="ambient" color="#404040" intensity="0.4"></a-light>
+        <a-light type="directional" 
+                 position="0 10 5" 
+                 color="#ffffff" 
+                 intensity="0.8"
+                 light="castShadow: true"></a-light>
+
+        <!-- Skybox inicial -->
+        <a-sky id="skybox" 
+               src="./static/images/campus_360_overview.jpg"
+               rotation="0 0 0"></a-sky>
+
+        <!-- Superficie del suelo -->
+        <a-plane position="0 -2 0" 
+                 rotation="-90 0 0" 
+                 width="50" 
+                 height="50" 
+                 color="#2E7D32" 
+                 opacity="0.3" 
+                 transparent="true"></a-plane>
+
+        <!-- Cámara con controles -->
+        <a-camera id="camera" 
+                  position="0 1.6 3"
+                  look-controls="enabled: true; pointerLockEnabled: true"
+                  wasd-controls="enabled: true; acceleration: 20"
+                  cursor="rayOrigin: mouse; fuse: false">
+            
+            <!-- HUD dentro de la cámara -->
+            <a-text id="hudText" 
+                    value="Bienvenido al Tour Virtual del CETIS 1" 
+                    position="0 2 -3" 
+                    align="center" 
+                    color="#DDCBA4"
+                    width="8"></a-text>
+        </a-camera>
+
+        <!-- Hotspots iniciales (se agregan dinámicamente) -->
+        <a-entity id="hotspotsContainer"></a-entity>
+
+        <!-- Modelos 3D del campus -->
+        <a-entity id="campusModels"></a-entity>
+    </a-scene>
+
+    <script>
+        class VRTourManager {
+            constructor() {
+                this.especialidades = {};
+                this.plantelInfo = {};
+                this.currentEspecialidad = null;
+                this.currentArea = null;
+                this.areas = [];
+                this.currentIndex = 0;
+                this.autoTourActive = false;
+                this.autoTourInterval = null;
+                
+                this.loadDataAndInit();
+            }
+
+            async loadDataAndInit() {
+                try {
+                    // Cargar datos desde las APIs
+                    const especialidadesResponse = await fetch('/api/especialidades');
+                    this.especialidades = await especialidadesResponse.json();
+                    
+                    const plantelResponse = await fetch('/api/plantel');
+                    this.plantelInfo = await plantelResponse.json();
+                    
+                    this.init();
+                } catch (error) {
+                    console.error('Error cargando datos:', error);
+                    this.init();
+                }
+            }
+
+            async init() {
+                await this.loadAssets();
+                this.setupEventListeners();
+                this.hideLoadingScreen();
+                this.selectFirstEspecialidad();
+            }
+
+            async loadAssets() {
+                const steps = [
+                    'Cargando texturas 360°...',
+                    'Preparando modelos 3D...',
+                    'Configurando audio ambiental...',
+                    'Inicializando controles VR...',
+                    'Finalizando configuración...'
+                ];
+                
+                for (let i = 0; i < steps.length; i++) {
+                    document.getElementById('loadingText').textContent = steps[i];
+                    document.getElementById('progressFill').style.width = `${(i + 1) * 20}%`;
+                    await this.delay(800);
+                }
+            }
+
+            delay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            hideLoadingScreen() {
+                document.getElementById('loadingScreen').style.display = 'none';
+                document.getElementById('vrUI').style.display = 'flex';
+            }
+
+            setupEventListeners() {
+                // Aplicar colores a los botones de especialidades
+                document.querySelectorAll('.especialidad-btn[data-color]').forEach(btn => {
+                    const color = btn.dataset.color;
+                    btn.style.backgroundColor = color;
+                });
+
+                // Botones de especialidades
+                document.querySelectorAll('.especialidad-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const espId = e.target.dataset.especialidad;
+                        this.selectEspecialidad(espId);
+                    });
+                });
+
+                // Controles de navegación
+                document.getElementById('prevArea').addEventListener('click', () => {
+                    this.previousArea();
+                });
+
+                document.getElementById('nextArea').addEventListener('click', () => {
+                    this.nextArea();
+                });
+
+                document.getElementById('autoTour').addEventListener('click', () => {
+                    this.toggleAutoTour();
+                });
+
+                // Eventos de A-Frame
+                document.querySelector('#vrScene').addEventListener('loaded', () => {
+                    console.log('Escena VR cargada completamente');
+                });
+            }
+
+            selectEspecialidad(espId) {
+                if (!this.especialidades[espId]) return;
+
+                // Actualizar botones
+                document.querySelectorAll('.especialidad-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                document.querySelector(`[data-especialidad="${espId}"]`).classList.add('active');
+
+                this.currentEspecialidad = espId;
+                const especialidad = this.especialidades[espId];
+                
+                // Actualizar lista de áreas
+                this.areas = Object.entries(especialidad.areas).map(([areaId, area]) => ({
+                    id: areaId,
+                    ...area,
+                    especialidadId: espId,
+                    especialidadNombre: especialidad.nombre,
+                    especialidadColor: especialidad.color
+                }));
+
+                this.updateAreaList();
+                this.currentIndex = 0;
+                this.loadArea(this.areas[0]);
+            }
+
+            selectFirstEspecialidad() {
+                const firstEspId = Object.keys(this.especialidades)[0];
+                this.selectEspecialidad(firstEspId);
+            }
+
+            updateAreaList() {
+                const areaList = document.getElementById('areaList');
+                areaList.innerHTML = '';
+
+                this.areas.forEach((area, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'area-btn';
+                    btn.innerHTML = `
+                        <strong>${area.nombre}</strong><br>
+                        <small>${area.edificio} - ${area.salon || 'N/A'}</small>
+                    `;
+                    btn.addEventListener('click', () => {
+                        this.currentIndex = index;
+                        this.loadArea(area);
+                    });
+                    areaList.appendChild(btn);
+                });
+            }
+
+            loadArea(area) {
+                if (!area) return;
+
+                this.currentArea = area;
+                
+                // Actualizar botones de área
+                document.querySelectorAll('.area-btn').forEach((btn, index) => {
+                    btn.classList.toggle('current', index === this.currentIndex);
+                });
+
+                // Actualizar información
+                document.getElementById('currentTitle').textContent = area.nombre;
+                document.getElementById('currentInfo').innerHTML = `
+                    <p><strong>🏢 Edificio:</strong> ${area.edificio}</p>
+                    <p><strong>🚪 Salón:</strong> ${area.salon || 'N/A'}</p>
+                    <p><strong>📏 Capacidad:</strong> ${area.capacidad || 'N/A'} estudiantes</p>
+                    <p><strong>🔧 Equipamiento:</strong></p>
+                    <ul style="margin: 5px 0; padding-left: 20px;">
+                        ${(area.equipamiento || []).map(eq => `<li>${eq}</li>`).join('')}
+                    </ul>
+                    <p><strong>📚 Especialidad:</strong> 
+                       <span style="color: ${area.especialidadColor};">${area.especialidadNombre}</span>
+                    </p>
+                `;
+
+                // Actualizar escena VR
+                this.updateVRScene(area);
+                
+                // Actualizar HUD
+                document.getElementById('hudText').setAttribute('value', 
+                    `${area.nombre} - ${area.especialidadNombre}`);
+            }
+
+            updateVRScene(area) {
+                // Cambiar skybox
+                const skybox = document.getElementById('skybox');
+                const imageUrl = area.imagen_360 || '/static/images/default_360.jpg';
+                skybox.setAttribute('src', imageUrl);
+
+                // Limpiar hotspots anteriores
+                const hotspotsContainer = document.getElementById('hotspotsContainer');
+                hotspotsContainer.innerHTML = '';
+
+                // Agregar nuevos hotspots basados en el equipamiento
+                this.createHotspots(area, hotspotsContainer);
+
+                // Cargar modelo 3D si existe
+                this.loadAreaModel(area);
+            }
+
+            createHotspots(area, container) {
+                if (!area.equipamiento) return;
+
+                const positions = [
+                    {x: 3, y: 1, z: -2},
+                    {x: -3, y: 1.5, z: -1},
+                    {x: 2, y: 0.5, z: 2},
+                    {x: -2, y: 2, z: 1}
+                ];
+
+                area.equipamiento.forEach((equipo, index) => {
+                    if (index >= positions.length) return;
+                    
+                    const pos = positions[index];
+                    const hotspot = document.createElement('a-entity');
+                    hotspot.setAttribute('mixin', 'hotspot');
+                    hotspot.setAttribute('position', `${pos.x} ${pos.y} ${pos.z}`);
+                    hotspot.setAttribute('class', 'hotspot');
+                    
+                    // Texto informativo
+                    const text = document.createElement('a-text');
+                    text.setAttribute('value', equipo);
+                    text.setAttribute('position', '0 0.5 0');
+                    text.setAttribute('align', 'center');
+                    text.setAttribute('color', '#FFFFFF');
+                    text.setAttribute('width', '6');
+                    hotspot.appendChild(text);
+
+                    // Evento de click
+                    hotspot.addEventListener('click', () => {
+                        this.showEquipmentInfo(equipo);
+                    });
+
+                    container.appendChild(hotspot);
+                });
+            }
+
+            loadAreaModel(area) {
+                const modelsContainer = document.getElementById('campusModels');
+                modelsContainer.innerHTML = '';
+
+                if (area.modelo_3d) {
+                    const model = document.createElement('a-gltf-model');
+                    model.setAttribute('src', area.modelo_3d);
+                    model.setAttribute('position', '0 -1 -5');
+                    model.setAttribute('scale', '1 1 1');
+                    model.setAttribute('animation-mixer', '');
+                    modelsContainer.appendChild(model);
+                }
+            }
+
+            showEquipmentInfo(equipment) {
+                const hudText = document.getElementById('hudText');
+                hudText.setAttribute('value', `Equipo: ${equipment}`);
+                hudText.setAttribute('color', '#00FF00');
+                
+                setTimeout(() => {
+                    hudText.setAttribute('value', 
+                        `${this.currentArea.nombre} - ${this.currentArea.especialidadNombre}`);
+                    hudText.setAttribute('color', '#DDCBA4');
+                }, 3000);
+            }
+
+            nextArea() {
+                this.currentIndex = (this.currentIndex + 1) % this.areas.length;
+                this.loadArea(this.areas[this.currentIndex]);
+            }
+
+            previousArea() {
+                this.currentIndex = (this.currentIndex - 1 + this.areas.length) % this.areas.length;
+                this.loadArea(this.areas[this.currentIndex]);
+            }
+
+            toggleAutoTour() {
+                const autoBtn = document.getElementById('autoTour');
+                
+                if (this.autoTourActive) {
+                    this.stopAutoTour();
+                    autoBtn.innerHTML = '<span>▶️</span> Auto';
+                } else {
+                    this.startAutoTour();
+                    autoBtn.innerHTML = '<span>⏸️</span> Parar';
+                }
+            }
+
+            startAutoTour() {
+                this.autoTourActive = true;
+                this.autoTourInterval = setInterval(() => {
+                    this.nextArea();
+                }, 8000); // Cambiar cada 8 segundos
+            }
+
+            stopAutoTour() {
+                this.autoTourActive = false;
+                if (this.autoTourInterval) {
+                    clearInterval(this.autoTourInterval);
+                    this.autoTourInterval = null;
+                }
+            }
+        }
+
+        // Inicializar cuando la página esté cargada
+        window.addEventListener('load', () => {
+            window.vrTour = new VRTourManager();
+        });
+
+        // Funciones globales para compatibilidad
+        window.selectModule = function(moduleId) {
+            if (window.vrTour) {
+                window.vrTour.selectEspecialidad(moduleId);
+            }
+        };
+    </script>
+</body>
+</html>

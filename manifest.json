@@ -1,0 +1,20 @@
+{
+  "name": "RA-CETIS1",
+  "short_name": "RA-CETIS1",
+  "description": "Portal institucional de Realidad Aumentada y Virtual del CETIS 1.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F2ED",
+  "theme_color": "#8A1538",
+  "orientation": "portrait-primary",
+  "lang": "es-MX",
+  "icons": [
+    {
+      "src": "./static/logo_rojo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

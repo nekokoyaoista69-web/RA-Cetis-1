@@ -1,0 +1,3323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#004AAD">
+    <title>RA-CETIS1</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #004AAD;
+            --color-primary-light: #0066FF;
+            --color-primary-dark: #003380;
+            --color-white: #FFFFFF;
+            --color-gray: #F4F4F4;
+            --color-gray-dark: #E0E0E0;
+            --color-accent: #FFC107;
+            --color-accent-light: #FFD54F;
+            --color-text: #222222;
+            --color-text-light: #666666;
+            --gradient-primary: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            --gradient-accent: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-light) 100%);
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 8px rgba(0,0,0,0.12);
+            --shadow-lg: 0 8px 16px rgba(0,0,0,0.15);
+            --border-radius-sm: 8px;
+            --border-radius-md: 12px;
+            --border-radius-lg: 20px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--color-white);
+            color: var(--color-text);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            scroll-behavior: smooth;
+            /* Mejoras para dispositivos táctiles */
+            -webkit-touch-callout: none;
+            -webkit-text-size-adjust: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        /* Optimizaciones para rendimiento en móviles */
+        * {
+            will-change: auto;
+        }
+        
+        .menu-item, .module-item, .btn {
+            will-change: transform;
+        }
+
+        /* Prevenir zoom no deseado en inputs */
+        input, select, textarea, button {
+            font-size: 16px; /* Previene zoom en iOS */
+        }
+
+        /* Mejor scrolling en móviles */
+        .modal-content, .modules-grid {
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Optimizaciones para iframes de video 360° en móviles */
+        iframe {
+            border: none;
+            border-radius: 12px;
+            max-width: 100%;
+            height: auto;
+            min-height: 300px;
+        }
+
+        /* Mejoras específicas para modales de video en móviles */
+        @media (max-width: 768px) {
+            .biology-vr-modal .modal-content,
+            .programming-vr-modal .modal-content {
+                margin: 5px;
+                max-height: 95vh;
+                border-radius: 12px;
+            }
+            
+            .biology-vr-modal iframe,
+            .programming-vr-modal iframe {
+                height: 250px;
+                min-height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .biology-vr-modal iframe,
+            .programming-vr-modal iframe {
+                height: 200px;
+                min-height: 200px;
+            }
+        }
+
+        /* Estilos para el Splash Screen */
+        .splash-screen {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: var(--gradient-primary);
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .splash-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('/static/images/pattern.svg') center/cover;
+            opacity: 0.1;
+            animation: patternFloat 20s linear infinite;
+        }
+
+        @keyframes patternFloat {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-100%) rotate(360deg); }
+        }
+
+        /* Animaciones de Entrada */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Estilos del Logo y Título */
+        .logo-container {
+            position: relative;
+            margin-bottom: 40px;
+            animation: scaleIn 1s ease-out;
+        }
+
+        .logo {
+            width: 200px;
+            height: 200px;
+            margin-bottom: 30px;
+            filter: drop-shadow(0 0 20px rgba(255,255,255,0.3));
+            animation: pulse 2s infinite;
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05) rotate(5deg);
+        }
+
+        .logo-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 220px;
+            height: 220px;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .title {
+            color: var(--color-white);
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            animation: fadeInUp 1s ease-out 0.5s both;
+            background: linear-gradient(to right, var(--color-white), #e0e0e0);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+        }
+
+        /* Estilos del Menú Principal */
+        .menu {
+            display: none;
+            padding: 40px 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .menu::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 200px;
+            background: var(--gradient-primary);
+            z-index: -1;
+            transform: skewY(-4deg);
+            transform-origin: top right;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            padding: 40px 20px;
+            perspective: 1000px;
+        }
+
+        .menu-item {
+            background: var(--color-white);
+            border-radius: var(--border-radius-lg);
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+            animation: scaleIn 0.5s ease-out backwards;
+        }
+
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-accent);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .menu-item:hover::before {
+            transform: scaleX(1);
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px) rotateX(5deg);
+            box-shadow: var(--shadow-lg);
+            background: linear-gradient(to bottom right, var(--color-white), var(--color-gray));
+        }
+
+        .menu-item i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: var(--gradient-primary);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: all 0.3s ease;
+        }
+
+        .menu-icon-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 10px 0;
+        }
+
+        .mini-icon {
+            font-size: 1.2rem !important;
+            color: var(--color-accent) !important;
+            background: none !important;
+            -webkit-text-fill-color: initial !important;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease !important;
+        }
+
+        .menu-item:hover .mini-icon {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .menu-item:hover .mini-icon:nth-child(2) {
+            transition-delay: 0.1s;
+        }
+
+        .menu-item:hover i:not(.mini-icon) {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        .fa-spin-hover:hover {
+            animation: fa-spin 2s infinite linear;
+        }
+
+        .menu-item h3 {
+            color: var(--color-text);
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            transition: color 0.3s ease;
+        }
+
+        .menu-item:hover h3 {
+            color: var(--color-primary);
+        }
+
+        .menu-item p {
+            color: var(--color-text-light);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            transition: color 0.3s ease;
+        }
+
+        /* Estilos del Footer */
+        .footer {
+            background: var(--color-white);
+            padding: 20px;
+            text-align: center;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        .footer nav {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Estilos de Botones - Mobile Optimized */
+        .btn {
+            background: var(--gradient-accent);
+            color: var(--color-text);
+            padding: 14px 28px;
+            border: none;
+            border-radius: var(--border-radius-md);
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: var(--shadow-sm);
+            min-height: 44px; /* Minimum touch target */
+            min-width: 44px;
+            text-decoration: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                120deg,
+                transparent,
+                rgba(255, 255, 255, 0.3),
+                transparent
+            );
+            transition: 0.5s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            background: var(--gradient-primary);
+            color: var(--color-white);
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn i {
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .btn:hover i {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        .btn:hover {
+            background-color: #e6ac00;
+        }
+
+        /* Estilos para módulos */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            padding: 20px 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .module-item {
+            background: var(--gradient-primary);
+            border-radius: var(--border-radius-md);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-md);
+            color: white;
+        }
+
+        .module-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            background: var(--gradient-accent);
+            color: var(--color-text);
+        }
+
+        .module-item i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .module-item h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .areas-list {
+            list-style: none;
+            padding: 15px 0;
+        }
+
+        .areas-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid var(--color-gray-dark);
+        }
+
+        .areas-list li:last-child {
+            border-bottom: none;
+        }
+
+        .areas-list i {
+            color: var(--color-primary);
+            margin-right: 8px;
+        }
+
+        .module-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--gradient-accent);
+            color: var(--color-text);
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN - MOBILE OPTIMIZATIONS
+           ============================================ */
+        
+        /* Tablet Portrait */
+        @media (max-width: 1024px) {
+            .menu-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+                padding: 20px;
+            }
+            
+            .menu-item h3 {
+                font-size: 1.3rem;
+            }
+            
+            .menu-item p {
+                font-size: 0.9rem;
+            }
+            
+            .modules-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 15px;
+            }
+        }
+
+        /* Mobile Landscape */
+        @media (max-width: 768px) {
+            .splash-screen {
+                padding: 15px;
+            }
+            
+            .logo-container img {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .title {
+                font-size: 2.5rem;
+                margin-bottom: 20px;
+            }
+            
+            .menu-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+                padding: 15px;
+            }
+            
+            .menu-item {
+                padding: 20px;
+            }
+            
+            .menu-item i {
+                font-size: 2.5rem;
+            }
+            
+            .menu-item h3 {
+                font-size: 1.2rem;
+            }
+            
+            .modules-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 10px;
+            }
+            
+            .module-item {
+                padding: 15px;
+            }
+            
+            .module-item i {
+                font-size: 2rem;
+            }
+            
+            .module-item h4 {
+                font-size: 0.8rem;
+            }
+            
+            .module-actions {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .module-actions button {
+                min-height: 44px; /* Touch target */
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Mobile Portrait */
+        @media (max-width: 480px) {
+            .splash-screen {
+                padding: 10px;
+            }
+            
+            .logo-container {
+                margin-bottom: 30px;
+            }
+            
+            .logo-container img {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .title {
+                font-size: 2rem;
+                margin-bottom: 15px;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+                padding: 0 10px;
+            }
+            
+            .menu-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 10px;
+            }
+            
+            .menu-item {
+                padding: 15px;
+                min-height: 100px;
+            }
+            
+            .menu-item i {
+                font-size: 2rem;
+                margin-bottom: 8px;
+            }
+            
+            .menu-item h3 {
+                font-size: 1rem;
+                margin-bottom: 5px;
+            }
+            
+            .menu-item p {
+                font-size: 0.8rem;
+                line-height: 1.3;
+            }
+            
+            .modules-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+                padding: 10px;
+            }
+            
+            .module-item {
+                padding: 12px;
+                min-height: 120px;
+            }
+            
+            .module-item i {
+                font-size: 1.8rem;
+                margin-bottom: 8px;
+            }
+            
+            .module-item h4 {
+                font-size: 0.75rem;
+                margin-bottom: 8px;
+            }
+            
+            .module-item p {
+                font-size: 0.7rem;
+                line-height: 1.2;
+            }
+            
+            .module-actions button {
+                min-height: 40px;
+                font-size: 0.8rem;
+                padding: 8px 12px;
+            }
+            
+            /* Espaciado especial para iconos pequeños */
+            .menu-icon-group {
+                gap: 8px;
+                margin-top: 8px;
+            }
+            
+            .mini-icon {
+                font-size: 0.8rem !important;
+            }
+        }
+
+        /* Extra Small Mobile */
+        @media (max-width: 360px) {
+            .title {
+                font-size: 1.8rem;
+            }
+            
+            .modules-grid {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+            
+            .module-item {
+                padding: 10px;
+                min-height: 100px;
+            }
+            
+            .module-item h4 {
+                font-size: 0.7rem;
+            }
+            
+            .module-item p {
+                font-size: 0.65rem;
+            }
+        }
+
+        /* Touch improvements for all mobile devices */
+        @media (hover: none) and (pointer: coarse) {
+            .menu-item, .module-item, button {
+                min-height: 44px; /* Minimum touch target */
+            }
+            
+            .menu-item:active, .module-item:active {
+                transform: scale(0.98);
+                transition: transform 0.1s ease;
+            }
+            
+            button:active {
+                transform: scale(0.95);
+                transition: transform 0.1s ease;
+            }
+            
+            /* Increase tap target for small buttons */
+            .module-actions button {
+                min-height: 44px;
+                min-width: 44px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Cargar AR Manager desde el inicio -->
+    <script src="/static/js/ar-manager.js"></script>
+</head>
+<body>
+    <!-- Pantalla de Splash -->
+    <div class="splash-screen" id="splash">
+        <div class="logo-container">
+            <div class="logo-glow"></div>
+            <img src="/static/logo-cetis.svg" alt="Logo CETIS" class="logo">
+        </div>
+        <h1 class="title">RA-CETIS1</h1>
+        <div class="loading-animation">
+            <i class="fas fa-vr-cardboard fa-spin" style="color: var(--color-accent); font-size: 3rem;"></i>
+        </div>
+    </div>
+
+    <!-- Menú Principal -->
+    <main class="menu" id="main-menu">
+        <div class="menu-grid">
+            <div class="menu-item">
+                <i class="fas fa-camera-retro"></i>
+                <div class="menu-icon-group">
+                    <i class="fas fa-qrcode mini-icon"></i>
+                    <i class="fas fa-compass mini-icon"></i>
+                </div>
+                <h3>Explorar en AR</h3>
+                <p>Descubre el plantel en Realidad Aumentada</p>
+                <button class="btn"><i class="fas fa-play"></i> Iniciar AR</button>
+            </div>
+            
+            <div class="menu-item">
+                <i class="fas fa-vr-cardboard"></i>
+                <div class="menu-icon-group">
+                    <i class="fas fa-cube mini-icon"></i>
+                    <i class="fas fa-street-view mini-icon"></i>
+                </div>
+                <h3>Explorar en 360°</h3>
+                <p>Especialidades en 360°</p>
+                <button class="btn" onclick="openVRSpecialties()"><i class="fas fa-play"></i> Ver Especialidades VR</button>
+            </div>
+
+            <div class="menu-item">
+                <i class="fas fa-graduation-cap"></i>
+                <div class="menu-icon-group">
+                    <i class="fas fa-book mini-icon"></i>
+                    <i class="fas fa-users mini-icon"></i>
+                </div>
+                <h3>Especialidades</h3>
+                <p>Carreras técnicas y programas educativos</p>
+                <button class="btn" onclick="openSpecialities()"><i class="fas fa-search"></i> Ver Especialidades</button>
+            </div>
+
+            <div class="menu-item">
+                <i class="fas fa-info-circle"></i>
+                <div class="menu-icon-group">
+                    <i class="fas fa-building mini-icon"></i>
+                    <i class="fas fa-phone mini-icon"></i>
+                </div>
+                <h3>Información General</h3>
+                <p>Datos del plantel y contacto</p>
+                <button class="btn" onclick="openPlantelInfo()"><i class="fas fa-info-circle"></i> Ver Información</button>
+            </div>
+
+            <div class="menu-item">
+                <i class="fas fa-map-marked-alt"></i>
+                <div class="menu-icon-group">
+                    <i class="fas fa-map mini-icon"></i>
+                    <i class="fas fa-location-arrow mini-icon"></i>
+                </div>
+                <h3>Mapa del Campus</h3>
+                <p>Visualiza el mapa completo del plantel</p>
+                <button class="btn" onclick="openCampusMap()"><i class="fas fa-map"></i> Ver Mapa del Campus</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <nav>
+            <button class="btn btn-home" onclick="window.location.reload()">
+                <i class="fas fa-home"></i> Inicio
+            </button>
+            <button class="btn" onclick="openSettings()">
+                <i class="fas fa-cog fa-spin-hover"></i> Ajustes
+            </button>
+            <button class="btn" onclick="openCredits()">
+                <i class="fas fa-users"></i> Créditos
+            </button>
+            <button class="btn" onclick="openHelp()">
+                <i class="fas fa-question-circle"></i> Ayuda
+            </button>
+        </nav>
+    </footer>
+
+    <script>
+        // Simular carga y mostrar menú principal
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('splash').style.display = 'none';
+                document.getElementById('main-menu').style.display = 'block';
+            }, 3000);
+        });
+
+        // Clase para manejar la navegación
+        class NavigationManager {
+            constructor() {
+                console.log('NavigationManager initialized');
+                this.currentView = 'main-menu';
+                this.speechSynthesis = window.speechSynthesis;
+                this.currentVoice = null;
+                this.isReading = false;
+                this.initVoices();
+                // Delay para asegurar que el DOM esté listo
+                setTimeout(() => {
+                    this.initializeEventListeners();
+                }, 100);
+            }
+
+            initVoices() {
+                // Inicializar voces disponibles
+                const loadVoices = () => {
+                    const voices = this.speechSynthesis.getVoices();
+                    // Priorizar voces en español
+                    this.currentVoice = voices.find(voice => 
+                        voice.lang.includes('es') || voice.lang.includes('ES')
+                    ) || voices[0];
+                };
+                
+                loadVoices();
+                if (this.speechSynthesis.onvoiceschanged !== undefined) {
+                    this.speechSynthesis.onvoiceschanged = loadVoices;
+                }
+            }
+
+            speak(text, options = {}) {
+                // Detener cualquier lectura en progreso
+                this.stopSpeaking();
+                
+                if (!text) return;
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.voice = this.currentVoice;
+                utterance.rate = options.rate || 0.9;
+                utterance.pitch = options.pitch || 1;
+                utterance.volume = options.volume || 1;
+                
+                utterance.onstart = () => {
+                    this.isReading = true;
+                    this.updateSpeechButton(true);
+                };
+                
+                utterance.onend = () => {
+                    this.isReading = false;
+                    this.updateSpeechButton(false);
+                };
+                
+                utterance.onerror = () => {
+                    this.isReading = false;
+                    this.updateSpeechButton(false);
+                };
+                
+                this.speechSynthesis.speak(utterance);
+            }
+            
+            stopSpeaking() {
+                if (this.speechSynthesis.speaking) {
+                    this.speechSynthesis.cancel();
+                    this.isReading = false;
+                    this.updateSpeechButton(false);
+                }
+            }
+            
+            toggleSpeech(text) {
+                if (this.isReading) {
+                    this.stopSpeaking();
+                } else {
+                    this.speak(text);
+                }
+            }
+            
+            updateSpeechButton(isReading) {
+                const buttons = document.querySelectorAll('.speech-btn');
+                buttons.forEach(btn => {
+                    const icon = btn.querySelector('i');
+                    if (isReading) {
+                        icon.className = 'fas fa-stop';
+                        btn.title = 'Detener lectura';
+                        btn.classList.add('speaking');
+                    } else {
+                        icon.className = 'fas fa-volume-up';
+                        btn.title = 'Escuchar información';
+                        btn.classList.remove('speaking');
+                    }
+                });
+            }
+
+            initializeEventListeners() {
+                console.log('Initializing event listeners...');
+                // Botones del menú principal
+                const menuButtons = document.querySelectorAll('.menu-item .btn');
+                console.log('Found menu buttons:', menuButtons.length);
+                menuButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        // Obtener texto sin iconos
+                        const action = e.target.innerText.replace(/\s+/g, ' ').trim();
+                        console.log('Menu button clicked:', action);
+                        this.handleNavigation(action);
+                    });
+                });
+
+                // Botones del footer
+                document.querySelectorAll('.footer .btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const action = e.target.innerText.replace(/\s+/g, ' ').trim();
+                        console.log('Footer button clicked:', action);
+                        this.handleNavigation(action);
+                    });
+                });
+            }
+
+            handleNavigation(action) {
+                console.log('Navigation action:', action);
+                switch(action) {
+                    case 'Iniciar AR':
+                    case 'Iniciar Realidad Aumentada':
+                        this.startAR();
+                        break;
+                    case 'Ver Especialidades VR':
+                    case ' Ver Especialidades VR':
+                        this.showVRSpecialties();
+                        break;
+                    case 'Ver Especialidades':
+                    case ' Ver Especialidades':
+                        this.showSpecialities();
+                        break;
+                    case 'Ver Información':
+                    case ' Ver Información':
+                        this.showPlantelInfo();
+                        break;
+                    case 'Ver Mapa del Campus':
+                    case ' Ver Mapa del Campus':
+                        this.showFullCampusMap();
+                        break;
+                    case 'Ajustes':
+                        this.showSettings();
+                        break;
+                    case 'Créditos':
+                        this.showCredits();
+                        break;
+                }
+            }
+
+            async startAR() {
+                // Verificar que el AR Manager está disponible
+                if (window.arManager) {
+                    // Iniciar AR con configuración general
+                    window.arManager.launch();
+                } else {
+                    // Mensaje mejorado con instrucciones de solución
+                    this.createModal('🔧 Configuración de AR', `
+                        <div style="text-align: center; padding: 20px;">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 3em; color: #f39c12; margin-bottom: 20px;"></i>
+                            <h3 style="color: #333; margin-bottom: 15px;">Módulo AR no disponible</h3>
+                            <p style="color: #666; margin-bottom: 20px;">
+                                El sistema de Realidad Aumentada no se pudo cargar correctamente. 
+                                Esto puede deberse a:
+                            </p>
+                            <ul style="text-align: left; color: #666; margin-bottom: 20px;">
+                                <li>Problemas de conectividad de red</li>
+                                <li>Navegador no compatible con WebXR</li>
+                                <li>Restricciones de seguridad del dispositivo</li>
+                            </ul>
+                            <div style="margin-top: 20px;">
+                                <button onclick="location.reload()" style="background: #4CAF50; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; margin-right: 10px;">
+                                    <i class="fas fa-refresh"></i> Recargar Página
+                                </button>
+                                <button onclick="this.closest('.modal').remove()" style="background: #6c757d; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
+                                    <i class="fas fa-times"></i> Cerrar
+                                </button>
+                            </div>
+                        </div>
+                    `);
+                }
+            }
+
+            async startVR() {
+                // Abrir el tour VR completo
+                window.open('/vr/tour-completo', '_blank');
+            }
+
+            async loadScript(src) {
+                return new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = src;
+                    script.onload = resolve;
+                    script.onerror = reject;
+                    document.head.appendChild(script);
+                });
+            }
+
+            // Método para mostrar el mapa de área
+            showAreaMap() {
+                this.createModal('Mapa de la Escuela CETIS 1', `
+                    <div style="text-align:center;">
+                        <img src="/static/images/mapa-cetis1.svg" alt="Mapa CETIS 1" style="max-width:100%;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.15);">
+                        <p style="margin-top:10px;">Vista general de las áreas y salones de CETIS 1.</p>
+                    </div>
+                `);
+            }
+
+            startAR() {
+                // Verificar si el dispositivo soporta AR
+                if (!navigator.xr) {
+                    this.showMessage('Tu dispositivo no soporta Realidad Aumentada');
+                    return;
+                }
+
+                // Solicitar permisos de cámara
+                navigator.mediaDevices.getUserMedia({ video: true })
+                    .then(stream => {
+                        this.showMessage('Iniciando AR...');
+                        // Aquí se inicializaría el módulo AR
+                    })
+                    .catch(err => {
+                        this.showMessage('Se requiere acceso a la cámara para AR');
+                    });
+            }
+
+            startVR() {
+                // Verificar si el dispositivo soporta VR
+                if (!navigator.xr) {
+                    this.showMessage('Tu dispositivo no soporta Realidad Virtual');
+                    return;
+                }
+
+                this.showMessage('Iniciando experiencia VR...');
+                // Aquí se inicializaría el módulo VR
+            }
+
+            async showVRSpecialties() {
+                // Cargar especialidades desde la API con enfoque VR
+                try {
+                    const response = await fetch('/api/especialidades');
+                    const especialidades = await response.json();
+                    
+                    let modulesHTML = '';
+                    for (const [espId, especialidad] of Object.entries(especialidades)) {
+                        modulesHTML += `
+                            <div class="module-item" 
+                                 onclick="navigation.selectVRModule('${espId}')"
+                                 style="background: linear-gradient(135deg, ${especialidad.color}, ${especialidad.color}dd);">
+                                <i class="${especialidad.icono}"></i>
+                                <h4>${especialidad.nombre}</h4>
+                                <p class="module-areas">${Object.keys(especialidad.areas).length} espacios VR</p>
+                                <div style="margin-top: 10px;">
+                                    <i class="fas fa-vr-cardboard" style="color: white; font-size: 1.2em;"></i>
+                                    <span style="color: white; font-size: 12px; margin-left: 5px;">Realidad Virtual</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                        this.createModal('🥽 Especialidades en 360°', `
+                        <div style="margin-bottom: 15px;">
+                            <button class="btn-back" onclick="this.closest('.modal').remove()" 
+                                    style="background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                                <i class="fas fa-arrow-left"></i> Regresar al Menú
+                            </button>
+                        </div>
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <h3><i class="fas fa-vr-cardboard" style="color: #673AB7;"></i> Explora en VR</h3>
+                            <p>Selecciona una especialidad para explorar sus instalaciones en Realidad Virtual</p>
+                        </div>
+                        <div class="modules-grid">
+                            ${modulesHTML}
+                        </div>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button class="btn btn-primary" onclick="window.open('/vr/tour-completo', '_blank')" 
+                                    style="background: linear-gradient(135deg, #673AB7, #5E35B1);">
+                                <i class="fas fa-vr-cardboard"></i> Tour Virtual Completo del Plantel
+                            </button>
+                        </div>
+                    `);                } catch (error) {
+                    console.error('Error cargando especialidades:', error);
+                    this.showMessage('Error al cargar las especialidades');
+                }
+            }
+
+            async showSpecialities() {
+                // Cargar especialidades desde la API con enfoque educativo
+                try {
+                    const response = await fetch('/api/especialidades');
+                    const especialidades = await response.json();
+                    
+                    let specialtiesHTML = '';
+                    for (const [espId, especialidad] of Object.entries(especialidades)) {
+                        const areasCount = Object.keys(especialidad.areas).length;
+                        const equipmentList = [];
+                        
+                        // Recopilar equipamiento único de todas las áreas
+                        Object.values(especialidad.areas).forEach(area => {
+                            if (area.equipamiento) {
+                                equipmentList.push(...area.equipamiento);
+                            }
+                        });
+                        
+                        const uniqueEquipment = [...new Set(equipmentList)];
+                        const equipmentPreview = uniqueEquipment.slice(0, 3).join(', ');
+                        
+                        // Crear texto narrable para cada especialidad
+                        const speechText = `${especialidad.nombre}. ${especialidad.descripcion}. Cuenta con ${areasCount} espacios de trabajo. Equipamiento principal: ${equipmentPreview}. Campo laboral: Industria, servicios y emprendimiento. Duración: 3 años, 6 semestres.`;
+                        
+                        specialtiesHTML += `
+                            <div class="specialty-card" 
+                                 style="margin: 15px 0; padding: 20px; background: linear-gradient(135deg, ${especialidad.color}15, ${especialidad.color}08); border-left: 5px solid ${especialidad.color}; border-radius: 12px; cursor: pointer; transition: all 0.3s ease; position: relative;">
+                                <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                                    <div style="width: 60px; height: 60px; background: ${especialidad.color}; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px;">
+                                        <i class="${especialidad.icono}"></i>
+                                    </div>
+                                    <div style="flex: 1;" onclick="navigation.selectSpecialty('${espId}')">
+                                        <h3 style="margin: 0; color: ${especialidad.color}; font-size: 1.4em;">${especialidad.nombre}</h3>
+                                        <p style="margin: 5px 0 0 0; color: #666; font-size: 14px;">${especialidad.descripcion}</p>
+                                    </div>
+                                    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                                        <button class="speech-btn" onclick="event.stopPropagation(); navigation.toggleSpeech('${speechText.replace(/'/g, "\\'")}');" 
+                                                style="background: ${especialidad.color}; color: white; border: none; padding: 8px; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease;" 
+                                                title="Escuchar información">
+                                            <i class="fas fa-volume-up" style="font-size: 14px;"></i>
+                                        </button>
+                                        <div style="text-align: center; color: ${especialidad.color};">
+                                            <strong style="font-size: 1.2em;">${areasCount}</strong><br>
+                                            <small style="font-size: 11px;">Espacios</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                                    <div>
+                                        <h5 style="margin: 0 0 8px 0; color: #333;"><i class="fas fa-tools" style="color: ${especialidad.color};"></i> Equipamiento:</h5>
+                                        <p style="margin: 0; font-size: 13px; color: #666;">${equipmentPreview}${uniqueEquipment.length > 3 ? ` +${uniqueEquipment.length - 3} más` : ''}</p>
+                                    </div>
+                                    <div>
+                                        <h5 style="margin: 0 0 8px 0; color: #333;"><i class="fas fa-briefcase" style="color: ${especialidad.color};"></i> Campo Laboral:</h5>
+                                        <p style="margin: 0; font-size: 13px; color: #666;">Industria, servicios, emprendimiento</p>
+                                    </div>
+                                </div>
+                                
+                                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-size: 12px; color: #888;">
+                                        <i class="fas fa-calendar-alt"></i> Duración: 3 años (6 semestres)
+                                    </span>
+                                    <span style="color: ${especialidad.color}; font-size: 14px; font-weight: bold;">
+                                        Ver detalles <i class="fas fa-chevron-right"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                    // Crear texto narrable para resumen general
+                    const generalSpeechText = `Especialidades Técnicas del CETIS 1. El Centro de Estudios Tecnológicos Industrial y de Servicios número 1, ofrece 9 especialidades técnicas diferentes. Cada programa tiene una duración de 3 años, equivalente a 6 semestres, y al completarlo obtienes el título de técnico especializado. Las especialidades disponibles incluyen diversas áreas como programación, electrónica, contabilidad, construcción, mecánica, y servicios. Todas están diseñadas para formar profesionales competentes en industria, servicios y emprendimiento.`;
+                    
+                    this.createModal('🎓 Especialidades Técnicas - CETIS 1', `
+                        <div style="margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
+                            <button class="btn-back" onclick="this.closest('.modal').remove()" 
+                                    style="background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                                <i class="fas fa-arrow-left"></i> Regresar al Menú
+                            </button>
+                            <button class="speech-btn" onclick="navigation.toggleSpeech('${generalSpeechText.replace(/'/g, "\\'")}');" 
+                                    style="background: #28a745; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 14px;" 
+                                    title="Escuchar resumen general">
+                                <i class="fas fa-volume-up"></i> Escuchar Resumen
+                            </button>
+                        </div>
+                        
+                        <div style="text-align: center; margin-bottom: 25px; padding: 20px; background: linear-gradient(135deg, #004AAD, #0066FF); color: white; border-radius: 12px;">
+                            <h3 style="margin: 0 0 10px 0;"><i class="fas fa-graduation-cap"></i> Especialidades Técnicas</h3>
+                            <p style="margin: 0; opacity: 0.9;">Bachillerato Tecnológico - Formación técnica especializada</p>
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 15px; font-size: 14px;">
+                                <div><strong>9</strong><br>Especialidades</div>
+                                <div><strong>3 años</strong><br>Duración</div>
+                                <div><strong>Técnico</strong><br>Título obtenido</div>
+                            </div>
+                        </div>
+                        
+                        <div style="max-height: 500px; overflow-y: auto; padding-right: 10px;">
+                            ${specialtiesHTML}
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 2px solid #eee;">
+                            <button class="btn btn-primary" onclick="navigation.showVRSpecialties()" 
+                                    style="background: linear-gradient(135deg, #673AB7, #5E35B1); margin: 5px;">
+                                <i class="fas fa-vr-cardboard"></i> Explorar en 360°
+                            </button>
+                            <button class="btn" onclick="navigation.showPlantelInfo()" 
+                                    style="background: linear-gradient(135deg, #004AAD, #0066FF); margin: 5px;">
+                                <i class="fas fa-info-circle"></i> Información del Plantel
+                            </button>
+                        </div>
+                    `);
+                    
+                } catch (error) {
+                    console.error('Error cargando especialidades:', error);
+                    this.showMessage('Error al cargar las especialidades');
+                }
+            }
+
+            async showMap() {
+                // Cargar especialidades desde la API (versión original)
+                try {
+                    const response = await fetch('/api/especialidades');
+                    const especialidades = await response.json();
+                    
+                    let modulesHTML = '';
+                    for (const [espId, especialidad] of Object.entries(especialidades)) {
+                        modulesHTML += `
+                            <div class="module-item" 
+                                 onclick="navigation.selectModule('${espId}')"
+                                 style="background: linear-gradient(135deg, ${especialidad.color}, ${especialidad.color}dd);">
+                                <i class="${especialidad.icono}"></i>
+                                <h4>${especialidad.nombre}</h4>
+                                <p class="module-areas">${Object.keys(especialidad.areas).length} espacios</p>
+                            </div>
+                        `;
+                    }
+                    
+                    this.createModal('Especialidades - CETIS 1', `
+                        <div style="margin-bottom: 15px;">
+                            <button class="btn-back" onclick="this.closest('.modal').remove()" 
+                                    style="background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                                <i class="fas fa-arrow-left"></i> Regresar al Menú
+                            </button>
+                        </div>
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <h3>🏫 Especialidades Disponibles</h3>
+                            <p>Explora las 9 especialidades técnicas de nuestro plantel</p>
+                        </div>
+                        <div class="modules-grid">
+                            ${modulesHTML}
+                        </div>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button class="btn btn-primary" onclick="window.open('/vr/tour-completo', '_blank')">
+                                <i class="fas fa-vr-cardboard"></i> Tour Virtual Completo
+                            </button>
+                        </div>
+                    `);
+                    
+                } catch (error) {
+                    console.error('Error cargando especialidades:', error);
+                    this.showMessage('Error al cargar las especialidades');
+                }
+            }
+
+            async showPlantelInfo() {
+                // Cargar información del plantel
+                try {
+                    const response = await fetch('/api/plantel');
+                    const plantel = await response.json();
+                    
+                    this.createModal('🏫 Información del Plantel', `
+                        <div style="margin-bottom: 15px;">
+                            <button class="btn-back" onclick="this.closest('.modal').remove()" 
+                                    style="background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                                <i class="fas fa-arrow-left"></i> Regresar al Menú
+                            </button>
+                        </div>
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <h3>${plantel.nombre}</h3>
+                            <p style="font-weight: bold; color: #004AAD;">${plantel.nombre_corto}</p>
+                        </div>
+                        
+                        <div style="margin: 15px 0;">
+                            <h4><i class="fas fa-map-marker-alt" style="color: #E74C3C;"></i> Ubicación</h4>
+                            <p>${plantel.direccion}</p>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 20px 0;">
+                            <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                                <strong style="font-size: 1.5em; color: #004AAD;">${plantel.total_estudiantes}</strong><br>
+                                <small>Estudiantes</small>
+                            </div>
+                            <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                                <strong style="font-size: 1.5em; color: #27AE60;">${plantel.total_docentes}</strong><br>
+                                <small>Docentes</small>
+                            </div>
+                            <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                                <strong style="font-size: 1.5em; color: #F39C12;">9</strong><br>
+                                <small>Especialidades</small>
+                            </div>
+                        </div>
+                        
+                        <div style="margin: 15px 0;">
+                            <h4><i class="fas fa-clock" style="color: #9B59B6;"></i> Horarios</h4>
+                            <p><strong>Matutino:</strong> ${plantel.horarios.matutino}</p>
+                            <p><strong>Vespertino:</strong> ${plantel.horarios.vespertino}</p>
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button class="btn" onclick="window.open('${plantel.sitio_web}', '_blank')" 
+                                    style="background: linear-gradient(135deg, #004AAD, #0066FF);">
+                                <i class="fas fa-external-link-alt"></i> Sitio Web Oficial
+                            </button>
+                        </div>
+                    `);
+                    
+                } catch (error) {
+                    console.error('Error cargando información del plantel:', error);
+                    this.showMessage('Error al cargar la información del plantel');
+                }
+            }
+
+        }
+
+        // Función auxiliar para crear modales directamente
+        function createModalDirect(title, content, customClass = '') {
+            // Eliminar modal existente si hay uno
+            const existingModal = document.querySelector('.modal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+
+            // Crear el modal
+            const modal = document.createElement('div');
+            modal.className = `modal ${customClass}`;
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.8);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+                animation: modalFadeIn 0.3s ease;
+            `;
+
+            const modalContent = document.createElement('div');
+            modalContent.className = 'modal-content';
+            modalContent.style.cssText = `
+                background: white;
+                padding: 20px;
+                border-radius: 15px;
+                max-width: 90%;
+                max-height: 80%;
+                overflow-y: auto;
+                position: relative;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                animation: modalSlideIn 0.3s ease;
+            `;
+
+            modalContent.innerHTML = `
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <h3 style="color: #004AAD; margin: 0;">${title}</h3>
+                </div>
+                ${content}
+            `;
+
+            modal.appendChild(modalContent);
+            document.body.appendChild(modal);
+
+            // Cerrar modal al hacer click fuera
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+
+            // Agregar estilos de animación si no existen
+            if (!document.querySelector('#modal-animations')) {
+                const style = document.createElement('style');
+                style.id = 'modal-animations';
+                style.textContent = `
+                    @keyframes modalFadeIn {
+                        from { opacity: 0; }
+                        to { opacity: 1; }
+                    }
+                    @keyframes modalSlideIn {
+                        from { transform: scale(0.8) translateY(-50px); opacity: 0; }
+                        to { transform: scale(1) translateY(0); opacity: 1; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        // Función global para mostrar ayuda de la aplicación
+        function showAppHelp() {
+            console.log('showAppHelp called');
+            if (window.navigation && window.navigation.createModal) {
+                window.navigation.createModal('📱 Cómo usar la App CETIS 1', `
+                <div class="help-content">
+                    <div style="margin-bottom: 15px;">
+                        <button class="btn-back" onclick="this.closest('.modal').remove()" 
+                                style="background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                            <i class="fas fa-arrow-left"></i> Regresar al Menú
+                        </button>
+                    </div>
+                    
+                    <h4 style="color: #004AAD; margin-bottom: 15px;">🎯 Funciones Principales</h4>
+                    
+                    <div class="help-section" style="margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #004AAD;">
+                        <h5 style="margin: 0 0 10px 0; color: #333; font-size: 16px;">🗺️ Especialidades</h5>
+                        <p style="margin: 5px 0; font-size: 14px; line-height: 1.4;">• Explora las 9 carreras técnicas disponibles</p>
+                        <p style="margin: 5px 0; font-size: 14px; line-height: 1.4;">• Ve información detallada de cada especialidad</p>
+                        <p style="margin: 5px 0; font-size: 14px; line-height: 1.4;">• Conoce los laboratorios y talleres especializados</p>
+                    </div>
+                    
+                    <div class="help-section" style="margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #E74C3C;">
+                        <h5 style="margin: 0 0 10px 0; color: #333; font-size: 16px;">🔍 Realidad Aumentada (AR)</h5>
+                        <p style="margin: 5px 0; font-size: 14px; line-height: 1.4;">• Permite el acceso a tu cámara cuando lo solicite</p>
+                        <p style="margin: 5px 0; font-size: 14px; line-height: 1.4;">• Apunta la cámara hacia el marcador AR del CETIS</p>
+                        <p style="margin: 5px 0; font-size: 14px; line-height: 1.4;">• Mantén el teléfono estable para mejor detección</p>
+                        <p style="margin: 5px 0; font-size: 14px; line-height: 1.4;">• Usa buena iluminación para mejores resultados</p>
+                    </div>
+                    
+                    <div class="help-section" style="margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #27AE60;">
+                        <h5 style="margin: 0 0 10px 0; color: #333; font-size: 16px;">🌐 Explorar en 360°</h5>
+                        <p style="margin: 5px 0; font-size: 14px; line-height: 1.4;">• Experimenta tours virtuales inmersivos de laboratorios</p>
+                        <p style="margin: 5px 0; font-size: 14px; line-height: 1.4;">• Desliza el dedo para mirar en todas las direcciones</p>
+                        <p style="margin: 5px 0; font-size: 14px; line-height: 1.4;">• Toca los puntos interactivos para obtener más información</p>
+                        <p style="margin: 5px 0; font-size: 14px; line-height: 1.4;">• Usa auriculares para una mejor experiencia de audio</p>
+                    </div>
+                    
+                    <div class="help-section" style="margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #9B59B6;">
+                        <h5 style="margin: 0 0 10px 0; color: #333; font-size: 16px;">📢 Sistema de Voz</h5>
+                        <p style="margin: 5px 0; font-size: 14px; line-height: 1.4;">• Di "Hola CETIS" para activar el asistente de voz</p>
+                        <p style="margin: 5px 0; font-size: 14px; line-height: 1.4;">• Pregunta sobre especialidades o ubicaciones</p>
+                        <p style="margin: 5px 0; font-size: 14px; line-height: 1.4;">• Habla claro y espera la respuesta del sistema</p>
+                        <p style="margin: 5px 0; font-size: 14px; line-height: 1.4;">• Usa comandos como "Mostrar programación" o "Dónde está electricidad"</p>
+                    </div>
+                    
+                    <h4 style="color: #004AAD; margin: 20px 0 15px 0;">📲 Consejos de Uso</h4>
+                    <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 15px; margin: 15px 0;">
+                        <p style="margin: 5px 0; font-size: 14px; line-height: 1.4;">• <strong>Conexión:</strong> Asegúrate de tener buena conexión WiFi para cargar contenido</p>
+                        <p style="margin: 5px 0; font-size: 14px; line-height: 1.4;">• <strong>Permisos:</strong> Permite acceso a cámara y micrófono cuando sea solicitado</p>
+                        <p style="margin: 5px 0; font-size: 14px; line-height: 1.4;">• <strong>Navegación:</strong> Usa los botones "Regresar" para volver al menú anterior</p>
+                        <p style="margin: 5px 0; font-size: 14px; line-height: 1.4;">• <strong>Problemas:</strong> Si algo no funciona, recarga la página web</p>
+                    </div>
+                    
+                    <h4 style="color: #004AAD; margin: 20px 0 15px 0;">🎤 Comandos de Voz Útiles</h4>
+                    <div style="background: #d1ecf1; border: 1px solid #bee5eb; border-radius: 8px; padding: 15px; margin: 15px 0;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div>
+                                <p style="margin: 3px 0; font-size: 13px;">"Hola CETIS" - Activar asistente</p>
+                                <p style="margin: 3px 0; font-size: 13px;">"Mostrar especialidades" - Ver carreras</p>
+                                <p style="margin: 3px 0; font-size: 13px;">"Información de programación"</p>
+                            </div>
+                            <div>
+                                <p style="margin: 3px 0; font-size: 13px;">"Dónde está el laboratorio"</p>
+                                <p style="margin: 3px 0; font-size: 13px;">"Horarios del plantel"</p>
+                                <p style="margin: 3px 0; font-size: 13px;">"Ayuda" - Obtener asistencia</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 25px;">
+                        <button class="btn" onclick="this.closest('.modal').remove()" 
+                                style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 12px 25px; border-radius: 25px; cursor: pointer; font-size: 16px;">
+                            🔙 Cerrar Ayuda
+                        </button>
+                    </div>
+                </div>
+                `);
+            } else {
+                createModalDirect('📱 Cómo usar la App CETIS 1', `
+                    <div style="padding: 20px; text-align: center;">
+                        <h4>Ayuda no disponible</h4>
+                        <p>La función de ayuda se está cargando. Inténtalo de nuevo en un momento.</p>
+                        <button onclick="this.closest('.modal').remove()" style="background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px;">Cerrar</button>
+                    </div>
+                `);
+            }
+        }
+
+        // Función para mostrar ajustes de la aplicación
+        function showSettings() {
+            console.log('showSettings called');
+            if (window.navigation && window.navigation.createModal) {
+                window.navigation.createModal('⚙️ Configuración de la App', `
+                <div class="settings-content">
+                    <div style="margin-bottom: 15px;">
+                        <button class="btn-back" onclick="this.closest('.modal').remove()" 
+                                style="background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                            <i class="fas fa-arrow-left"></i> Regresar al Menú
+                        </button>
+                    </div>
+                    
+                    <h4 style="color: #004AAD; margin-bottom: 20px;">🎛️ Configuraciones Disponibles</h4>
+                    
+                    <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin: 15px 0;">
+                        <div style="margin-bottom: 20px;">
+                            <h5 style="color: #333; margin-bottom: 10px;">🔊 Audio y Sonido</h5>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin: 10px 0;">
+                                <span>Sonidos de la aplicación</span>
+                                <label style="position: relative; display: inline-block; width: 60px; height: 34px;">
+                                    <input type="checkbox" checked style="opacity: 0; width: 0; height: 0;">
+                                    <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; background-color: #004AAD;"></span>
+                                </label>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin: 10px 0;">
+                                <span>Narración de voz</span>
+                                <label style="position: relative; display: inline-block; width: 60px; height: 34px;">
+                                    <input type="checkbox" checked style="opacity: 0; width: 0; height: 0;">
+                                    <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; background-color: #004AAD;"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <h5 style="color: #333; margin-bottom: 10px;">📱 Calidad Visual</h5>
+                            <div style="margin: 10px 0;">
+                                <label style="display: block; margin-bottom: 5px;">Calidad de gráficos:</label>
+                                <select style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ddd;">
+                                    <option value="alta" selected>Alta calidad</option>
+                                    <option value="media">Calidad media</option>
+                                    <option value="baja">Calidad básica</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <h5 style="color: #333; margin-bottom: 10px;">🌐 Conexión y Datos</h5>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin: 10px 0;">
+                                <span>Modo ahorro de datos</span>
+                                <label style="position: relative; display: inline-block; width: 60px; height: 34px;">
+                                    <input type="checkbox" style="opacity: 0; width: 0; height: 0;">
+                                    <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px;"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 25px;">
+                        <button class="btn" onclick="this.closest('.modal').remove()" 
+                                style="background: linear-gradient(135deg, #28a745, #20c997); color: white; border: none; padding: 12px 25px; border-radius: 25px; cursor: pointer; font-size: 16px;">
+                            💾 Guardar Configuración
+                        </button>
+                    </div>
+                </div>
+                `);
+            } else {
+                createModalDirect('⚙️ Configuración de la App', `
+                    <div style="padding: 20px; text-align: center;">
+                        <h4>Configuración no disponible</h4>
+                        <p>La configuración se está cargando. Inténtalo de nuevo en un momento.</p>
+                        <button onclick="this.closest('.modal').remove()" style="background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px;">Cerrar</button>
+                    </div>
+                `);
+            }
+        }
+
+        // Función para mostrar créditos de la aplicación
+        function showCredits() {
+            console.log('showCredits called');
+            if (window.navigation && window.navigation.createModal) {
+                window.navigation.createModal('👥 Créditos y Desarrolladores', `
+                <div class="credits-content">
+                    <div style="margin-bottom: 15px;">
+                        <button class="btn-back" onclick="this.closest('.modal').remove()" 
+                                style="background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                            <i class="fas fa-arrow-left"></i> Regresar al Menú
+                        </button>
+                    </div>
+                    
+                    <div style="text-align: center; margin-bottom: 25px;">
+                        <h3 style="color: #004AAD; margin-bottom: 10px;">📱 App CETIS 1</h3>
+                        <p style="color: #666; margin: 0;">Aplicación de Realidad Aumentada y Tours 360°</p>
+                        <p style="color: #888; font-size: 14px;">Versión 1.0 - Diciembre 2025</p>
+                    </div>
+                    
+                    <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin: 15px 0;">
+                        <h4 style="color: #004AAD; margin-bottom: 15px; text-align: center;">🏫 Desarrollado para</h4>
+                        <div style="text-align: center;">
+                            <h5 style="margin: 5px 0; color: #333;">Centro de Estudios Tecnológicos Industrial y de Servicios No. 1</h5>
+                            <p style="margin: 5px 0; color: #666;">"Coronel Matilde Galicia Rioja"</p>
+                            <p style="margin: 5px 0; color: #888; font-size: 14px;">Tláhuac, Ciudad de México</p>
+                        </div>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #004AAD, #0066FF); border-radius: 8px; padding: 20px; margin: 15px 0; color: white;">
+                        <h4 style="margin-bottom: 15px; text-align: center;">⚡ Tecnologías Utilizadas</h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: center;">
+                            <div>
+                                <p style="margin: 5px 0;"><i class="fab fa-html5"></i> HTML5</p>
+                                <p style="margin: 5px 0;"><i class="fab fa-css3-alt"></i> CSS3</p>
+                                <p style="margin: 5px 0;"><i class="fab fa-js-square"></i> JavaScript</p>
+                            </div>
+                            <div>
+                                <p style="margin: 5px 0;"><i class="fab fa-python"></i> Python Flask</p>
+                                <p style="margin: 5px 0;"><i class="fas fa-cube"></i> WebGL/AR.js</p>
+                                <p style="margin: 5px 0;"><i class="fas fa-vr-cardboard"></i> A-Frame</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="background: #e8f5e8; border-radius: 8px; padding: 15px; margin: 15px 0; text-align: center;">
+                        <h5 style="color: #27AE60; margin-bottom: 10px;">🎯 Objetivo del Proyecto</h5>
+                        <p style="margin: 5px 0; color: #333; font-size: 14px;">Promover las especialidades técnicas del CETIS 1 mediante tecnologías inmersivas</p>
+                        <p style="margin: 5px 0; color: #333; font-size: 14px;">Facilitar la orientación vocacional para estudiantes de secundaria</p>
+                        <p style="margin: 5px 0; color: #333; font-size: 14px;">Modernizar la experiencia educativa con AR y tours 360°</p>
+                    </div>
+                    
+                    <div style="text-align: center; margin: 20px 0;">
+                        <p style="color: #666; font-size: 14px; margin: 5px 0;">
+                            <i class="fas fa-heart" style="color: #E74C3C;"></i> Desarrollado con dedicación para la educación técnica
+                        </p>
+                        <p style="color: #888; font-size: 12px; margin: 5px 0;">
+                            © 2025 CETIS 1 - Todos los derechos reservados
+                        </p>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 25px;">
+                        <button class="btn" onclick="this.closest('.modal').remove()" 
+                                style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 12px 25px; border-radius: 25px; cursor: pointer; font-size: 16px;">
+                            🔙 Cerrar Créditos
+                        </button>
+                    </div>
+                </div>
+                `);
+            } else {
+                createModalDirect('👥 Créditos y Desarrolladores', `
+                    <div style="padding: 20px; text-align: center;">
+                        <h4>Créditos no disponibles</h4>
+                        <p>Los créditos se están cargando. Inténtalo de nuevo en un momento.</p>
+                        <button onclick="this.closest('.modal').remove()" style="background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px;">Cerrar</button>
+                    </div>
+                `);
+            }
+        }
+
+        class Navigation {
+            async selectVRModule(moduleId) {
+                try {
+                    const response = await fetch(`/api/especialidades/${moduleId}`);
+                    const especialidad = await response.json();
+                    
+                    if (response.ok) {
+                        const areasArray = Object.entries(especialidad.areas).map(([areaId, area]) => ({
+                            id: areaId,
+                            ...area
+                        }));
+                        
+                        let areasHTML = areasArray.map(area => `
+                            <li style="padding: 15px; margin: 8px 0; background: linear-gradient(135deg, ${especialidad.color}22, ${especialidad.color}11); border-radius: 12px; border-left: 4px solid ${especialidad.color};">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div style="flex: 1;">
+                                        <strong><i class="fas fa-vr-cardboard" style="color: ${especialidad.color};"></i> ${area.nombre}</strong><br>
+                                        <small>${area.edificio} - ${area.salon || 'N/A'} | Capacidad: ${area.capacidad || 'N/A'}</small>
+                                    </div>
+                                    <button class="btn" style="padding: 8px 16px; font-size: 14px; background: linear-gradient(135deg, ${especialidad.color}, ${especialidad.color}dd); color: white; border: none;" 
+                                            onclick="navigation.openAreaVR('${moduleId}', '${area.id}')" title="Tour VR del área">
+                                        <i class="fas fa-vr-cardboard"></i> Explorar VR
+                                    </button>
+                                </div>
+                                ${area.equipamiento ? `
+                                    <div style="margin-top: 10px;">
+                                        <strong>Equipamiento VR disponible:</strong>
+                                        <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px;">
+                                            ${area.equipamiento.slice(0, 4).map(eq => 
+                                                `<span style="background: ${especialidad.color}; color: white; padding: 3px 8px; border-radius: 12px; font-size: 11px;">${eq}</span>`
+                                            ).join('')}
+                                            ${area.equipamiento.length > 4 ? `<span style="color: ${especialidad.color};">+${area.equipamiento.length - 4} más</span>` : ''}
+                                        </div>
+                                    </div>
+                                ` : ''}
+                            </li>
+                        `).join('');
+                        
+                        this.createModal(`🥽 ${especialidad.nombre} - Realidad Virtual`, `
+                            <div style="margin-bottom: 15px;">
+                                <button class="btn-back" onclick="navigation.showVRSpecialties()" 
+                                        style="background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                                    <i class="fas fa-arrow-left"></i> Regresar a Especialidades VR
+                                </button>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 25px; padding: 20px; background: linear-gradient(135deg, ${especialidad.color}33, ${especialidad.color}11); border-radius: 15px;">
+                                <i class="${especialidad.icono}" style="font-size: 3.5em; color: ${especialidad.color};"></i>
+                                <div>
+                                    <h3 style="margin: 0; color: ${especialidad.color};">
+                                        <i class="fas fa-vr-cardboard"></i> ${especialidad.nombre}
+                                    </h3>
+                                    <p style="margin: 8px 0 0 0; color: #666;">${especialidad.descripcion}</p>
+                                    <p style="margin: 5px 0 0 0; color: #888; font-size: 14px;">
+                                        <i class="fas fa-cube"></i> Experiencia de Realidad Virtual Inmersiva
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <h4 style="color: #333; margin-bottom: 15px;">
+                                <i class="fas fa-building" style="color: ${especialidad.color};"></i> 
+                                Espacios para explorar en 360° (${areasArray.length}):
+                            </h4>
+                            <ul class="areas-list" style="list-style: none; padding: 0; max-height: 350px; overflow-y: auto;">
+                                ${areasHTML}
+                            </ul>
+                            
+                            <div class="module-actions" style="margin-top: 25px; padding-top: 20px; border-top: 2px solid #eee; text-align: center;">
+                                <button class="btn btn-primary" onclick="window.open('/vr/tour-completo?especialidad=${moduleId}', '_blank')" 
+                                        style="background: linear-gradient(135deg, ${especialidad.color}, ${especialidad.color}dd); margin: 5px; padding: 12px 20px;">
+                                    <i class="fas fa-vr-cardboard"></i> Tour Virtual Completo de la Especialidad
+                                </button>
+                                <br>
+                                <button class="btn" onclick="navigation.showSpecialtyMap('${moduleId}')"
+                                        style="background: linear-gradient(135deg, #2196F3, #1976D2); margin: 5px; padding: 10px 16px;">
+                                    <i class="fas fa-map"></i> Ver Mapa de Ubicaciones
+                                </button>
+                            </div>
+                        `);
+                    } else {
+                        this.showMessage('Error: Especialidad no encontrada');
+                    }
+                } catch (error) {
+                    console.error('Error cargando especialidad VR:', error);
+                    this.showMessage('Error al cargar la información de la especialidad');
+                }
+            }
+
+            async selectModule(moduleId) {
+                try {
+                    const response = await fetch(`/api/especialidades/${moduleId}`);
+                    const especialidad = await response.json();
+                    
+                    if (response.ok) {
+                        const areasArray = Object.entries(especialidad.areas).map(([areaId, area]) => ({
+                            id: areaId,
+                            ...area
+                        }));
+                        
+                        let areasHTML = areasArray.map(area => `
+                            <li style="padding: 10px; margin: 5px 0; background: rgba(${this.hexToRgb(especialidad.color)}, 0.1); border-radius: 8px; border-left: 4px solid ${especialidad.color};">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <strong><i class="fas fa-map-marker-alt" style="color: ${especialidad.color};"></i> ${area.nombre}</strong><br>
+                                        <small>${area.edificio} - ${area.salon || 'N/A'} | Capacidad: ${area.capacidad || 'N/A'}</small>
+                                    </div>
+                                    <div style="display:flex; flex-direction:column; gap:6px;">
+                                        <button class="btn" style="padding: 6px 10px; font-size: 12px; background: linear-gradient(135deg, ${especialidad.color}, ${especialidad.color}dd); color: white; border: none;" 
+                                                onclick="navigation.openAreaVR('${moduleId}', '${area.id}')" title="Explorar en 360°">
+                                            <i class="fas fa-vr-cardboard"></i> VR
+                                        </button>
+                                        <button class="btn" style="padding: 6px 10px; font-size: 12px; background: linear-gradient(135deg, #4CAF50, #45a049); color: white; border: none;" 
+                                                onclick="navigation.startARForArea('${moduleId}', '${area.id}')" title="Explorar en AR">
+                                            <i class="fas fa-camera"></i> AR
+                                        </button>
+                                    </div>
+                                </div>
+                                ${area.equipamiento ? `
+                                    <div style="margin-top: 8px;">
+                                        <strong>Equipamiento:</strong>
+                                        <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px;">
+                                            ${area.equipamiento.slice(0, 3).map(eq => 
+                                                `<span style="background: ${especialidad.color}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 10px;">${eq}</span>`
+                                            ).join('')}
+                                            ${area.equipamiento.length > 3 ? `<span style="color: ${especialidad.color};">+${area.equipamiento.length - 3} más</span>` : ''}
+                                        </div>
+                                    </div>
+                                ` : ''}
+                            </li>
+                        `).join('');
+                        
+                        this.createModal(`${especialidad.nombre}`, `
+                            <div style="margin-bottom: 15px;">
+                                <button class="btn-back" onclick="navigation.showMap()" 
+                                        style="background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                                    <i class="fas fa-arrow-left"></i> Regresar a Especialidades
+                                </button>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px; padding: 15px; background: linear-gradient(135deg, ${especialidad.color}22, ${especialidad.color}11); border-radius: 12px;">
+                                <i class="${especialidad.icono}" style="font-size: 3em; color: ${especialidad.color};"></i>
+                                <div>
+                                    <h3 style="margin: 0; color: ${especialidad.color};">${especialidad.nombre}</h3>
+                                    <p style="margin: 5px 0 0 0; color: #666;">${especialidad.descripcion}</p>
+                                </div>
+                            </div>
+                            
+                            <h4 style="color: #333; margin-bottom: 15px;">
+                                <i class="fas fa-building" style="color: ${especialidad.color};"></i> 
+                                Espacios disponibles (${areasArray.length}):
+                            </h4>
+                            <ul class="areas-list" style="list-style: none; padding: 0; max-height: 300px; overflow-y: auto;">
+                                ${areasHTML}
+                            </ul>
+                            
+                            <div class="module-actions" style="margin-top: 20px; padding-top: 15px; border-top: 2px solid #eee;">
+                                <button class="btn btn-primary" onclick="window.open('/vr/tour-completo?especialidad=${moduleId}', '_blank')" 
+                                        style="background: linear-gradient(135deg, ${especialidad.color}, ${especialidad.color}dd);">
+                                    <i class="fas fa-vr-cardboard"></i> Tour Virtual Completo
+                                </button>
+                                <button class="btn btn-secondary" onclick="navigation.startARForSpecialty('${moduleId}')"
+                                        style="background: linear-gradient(135deg, #4CAF50, #45a049);">
+                                    <i class="fas fa-camera"></i> Explorar en AR
+                                </button>
+                                <button class="btn" onclick="navigation.openSpecialtyVR('${moduleId}')" 
+                                        style="background: linear-gradient(135deg, #673AB7, #5E35B1); color: white;">
+                                    <i class="fas fa-vr-cardboard"></i> Explorar VR
+                                </button>
+                                <button class="btn" onclick="navigation.showSpecialtyMap('${moduleId}')"
+                                        style="background: linear-gradient(135deg, #2196F3, #1976D2);">
+                                    <i class="fas fa-map"></i> Ver Mapa
+                                </button>
+                            </div>
+                        `);
+                    } else {
+                        this.showMessage('Error: Especialidad no encontrada');
+                    }
+                } catch (error) {
+                    console.error('Error cargando especialidad:', error);
+                    this.showMessage('Error al cargar la información de la especialidad');
+                }
+            }
+
+            // Funciones auxiliares
+            hexToRgb(hex) {
+                const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                return result ? 
+                    `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}` : 
+                    '0, 0, 0';
+            }
+
+            async openAreaVR(especialidadId, areaId) {
+                // Verificar si tiene video 360° específico
+                if (especialidadId === 'biologia' && areaId === 'laboratorio_biologia') {
+                    await this.showBiologyVR360();
+                } else if (especialidadId === 'programacion' && areaId === 'laboratorio_computo_1') {
+                    await this.showProgrammingVR360();
+                } else {
+                    // Para otras especialidades, abrir en nueva ventana como antes
+                    window.open(`/vr/${especialidadId}/${areaId}`, '_blank');
+                }
+            }
+
+            async showBiologyVR360() {
+                try {
+                    const response = await fetch('/api/especialidades/biologia/areas/laboratorio_biologia');
+                    const areaData = await response.json();
+                    
+                    if (response.ok && areaData.video_360) {
+                        this.createModal('🔬 Laboratorio de Biología - Tour Virtual 360°', `
+                            <div style="margin-bottom: 15px;">
+                                <button class="btn-back" onclick="this.closest('.modal').remove()" 
+                                        style="background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                                    <i class="fas fa-arrow-left"></i> Regresar
+                                </button>
+                            </div>
+                            
+                            <div style="text-align: center; margin-bottom: 20px; padding: 15px; background: linear-gradient(135deg, #27AE60, #2ECC71); color: white; border-radius: 10px;">
+                                <h3 style="margin: 0 0 10px 0;"><i class="fas fa-microscope"></i> ${areaData.nombre}</h3>
+                                <p style="margin: 0; opacity: 0.9;">${areaData.descripcion_360 || 'Tour virtual inmersivo del laboratorio'}</p>
+                                <div style="margin-top: 10px; font-size: 14px;">
+                                    <i class="fas fa-map-marker-alt"></i> ${areaData.edificio} - ${areaData.salon} | 
+                                    <i class="fas fa-users"></i> Capacidad: ${areaData.capacidad} estudiantes
+                                </div>
+                            </div>
+                            
+                            <div style="margin-bottom: 20px; text-align: center;">
+                                <h4 style="color: #333; margin-bottom: 10px;">🎮 Tour Virtual 360°</h4>
+                                <p style="color: #666; font-size: 14px; margin-bottom: 15px;">
+                                    Explora el laboratorio en 360° - Usa el mouse para mirar alrededor, haz zoom con la rueda del mouse
+                                </p>
+                            </div>
+                            
+                            <!-- Iframe del video 360° -->
+                            <div style="position: relative; width: 100%; margin-bottom: 20px; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                                <iframe 
+                                    src="${areaData.video_360}" 
+                                    width="100%" 
+                                    height="600px" 
+                                    frameborder="0" 
+                                    allowfullscreen
+                                    style="border-radius: 10px;">
+                                </iframe>
+                            </div>
+                            
+                            <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                                <h5 style="color: #333; margin-bottom: 10px;"><i class="fas fa-flask"></i> Equipamiento Especializado:</h5>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;">
+                                    ${areaData.equipamiento.map(equipo => 
+                                        `<span style="background: #27AE60; color: white; padding: 5px 10px; border-radius: 15px; font-size: 12px; text-align: center;">${equipo}</span>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                            
+                            <div style="text-align: center; margin-top: 20px;">
+                                <button onclick="this.closest('.modal').remove()" style="background: #27AE60; color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-size: 16px;">
+                                    <i class="fas fa-check"></i> Finalizar Tour
+                                </button>
+                            </div>
+                            
+                            <!-- Instrucciones de navegación -->
+                            <div style="margin-top: 15px; padding: 10px; background: #e3f2fd; border-left: 4px solid #2196f3; border-radius: 5px;">
+                                <small style="color: #1976d2;">
+                                    <strong>💡 Consejos de navegación:</strong><br>
+                                    • Arrastra con el mouse para mirar alrededor<br>
+                                    • Usa la rueda del mouse para hacer zoom<br>
+                                    • En móviles: toca y arrastra para explorar
+                                </small>
+                            </div>
+                        `, 'biology-vr-modal');
+                    } else {
+                        this.showMessage('Error al cargar el tour virtual del laboratorio de biología', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error cargando laboratorio de biología:', error);
+                    this.showMessage('Error al cargar el laboratorio de biología', 'error');
+                }
+            }
+
+            async showProgrammingVR360() {
+                try {
+                    const response = await fetch('/api/especialidades/programacion/areas/laboratorio_computo_1');
+                    const areaData = await response.json();
+                    
+                    if (response.ok && areaData.video_360) {
+                        this.createModal('💻 Laboratorio de Programación - Tour Virtual 360°', `
+                            <div style="margin-bottom: 15px;">
+                                <button class="btn-back" onclick="this.closest('.modal').remove()" 
+                                        style="background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                                    <i class="fas fa-arrow-left"></i> Regresar
+                                </button>
+                            </div>
+                            
+                            <div style="text-align: center; margin-bottom: 20px; padding: 15px; background: linear-gradient(135deg, #4ECDC4, #44B3A6); color: white; border-radius: 10px;">
+                                <h3 style="margin: 0 0 10px 0;"><i class="fas fa-code"></i> ${areaData.nombre}</h3>
+                                <p style="margin: 0; opacity: 0.9;">${areaData.descripcion_360 || 'Tour virtual inmersivo del laboratorio de programación'}</p>
+                                <div style="margin-top: 10px; font-size: 14px;">
+                                    <i class="fas fa-map-marker-alt"></i> ${areaData.edificio} - ${areaData.salon} | 
+                                    <i class="fas fa-users"></i> Capacidad: ${areaData.capacidad} estudiantes
+                                </div>
+                            </div>
+                            
+                            <div style="margin-bottom: 20px; text-align: center;">
+                                <h4 style="color: #333; margin-bottom: 10px;">🎮 Tour Virtual 360°</h4>
+                                <p style="color: #666; font-size: 14px; margin-bottom: 15px;">
+                                    Explora nuestro moderno laboratorio de programación - Observa las estaciones de trabajo y equipamiento tecnológico
+                                </p>
+                            </div>
+                            
+                            <!-- Iframe del video 360° -->
+                            <div style="position: relative; width: 100%; margin-bottom: 20px; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                                <iframe 
+                                    src="${areaData.video_360}" 
+                                    width="100%" 
+                                    height="600px" 
+                                    frameborder="0" 
+                                    allowfullscreen
+                                    style="border-radius: 10px;">
+                                </iframe>
+                            </div>
+                            
+                            <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                                <h5 style="color: #333; margin-bottom: 10px;"><i class="fas fa-desktop"></i> Equipamiento Tecnológico:</h5>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;">
+                                    ${areaData.equipamiento.map(equipo => 
+                                        `<span style="background: #4ECDC4; color: white; padding: 5px 10px; border-radius: 15px; font-size: 12px; text-align: center;">${equipo}</span>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                            
+                            <div style="background: #e8f5e8; padding: 15px; border-radius: 10px; margin-bottom: 15px; border-left: 4px solid #4ECDC4;">
+                                <h6 style="color: #333; margin-bottom: 8px;"><i class="fas fa-graduation-cap"></i> ¿Qué aprenderás aquí?</h6>
+                                <ul style="margin: 0; padding-left: 20px; color: #555; font-size: 14px;">
+                                    <li>Desarrollo de aplicaciones web y móviles</li>
+                                    <li>Programación en múltiples lenguajes</li>
+                                    <li>Bases de datos y gestión de información</li>
+                                    <li>Diseño de interfaces de usuario</li>
+                                    <li>Metodologías de desarrollo de software</li>
+                                </ul>
+                            </div>
+                            
+                            <div style="text-align: center; margin-top: 20px;">
+                                <button onclick="this.closest('.modal').remove()" style="background: #4ECDC4; color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-size: 16px;">
+                                    <i class="fas fa-check"></i> Finalizar Tour
+                                </button>
+                            </div>
+                            
+                            <!-- Instrucciones de navegación -->
+                            <div style="margin-top: 15px; padding: 10px; background: #e3f2fd; border-left: 4px solid #2196f3; border-radius: 5px;">
+                                <small style="color: #1976d2;">
+                                    <strong>💡 Consejos de navegación:</strong><br>
+                                    • Arrastra con el mouse para mirar alrededor<br>
+                                    • Usa la rueda del mouse para hacer zoom<br>
+                                    • En móviles: toca y arrastra para explorar<br>
+                                    • Observa las estaciones de trabajo individuales
+                                </small>
+                            </div>
+                        `, 'programming-vr-modal');
+                    } else {
+                        this.showMessage('Error al cargar el tour virtual del laboratorio de programación', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error cargando laboratorio de programación:', error);
+                    this.showMessage('Error al cargar el laboratorio de programación', 'error');
+                }
+            }
+
+            async startARForSpecialty(especialidadId) {
+                if (!window.arManager) {
+                    await this.loadScript('/static/js/ar-manager.js');
+                }
+                
+                if (window.arManager) {
+                    window.arManager.launch({ tipo: 'especialidad', id: especialidadId });
+                    this.showMessage(`AR iniciado para la especialidad. Busca códigos QR relacionados.`);
+                } else {
+                    this.showMessage('Error al cargar el módulo AR');
+                }
+            }
+
+            async startARForArea(especialidadId, areaId) {
+                if (!window.arManager) {
+                    await this.loadScript('/static/js/ar-manager.js');
+                }
+
+                if (window.arManager) {
+                    window.arManager.launch({ tipo: 'area', especialidad: especialidadId, id: areaId });
+                    this.showMessage('AR iniciado para el área seleccionada.');
+                } else {
+                    this.showMessage('Error al cargar el módulo AR');
+                }
+            }
+
+            openSpecialtyVR(especialidadId) {
+                // Abre la vista VR enfocada en la especialidad (puede filtrarse en el tour)
+                window.open(`/vr/tour-completo?especialidad=${especialidadId}`, '_blank');
+            }
+
+            async showSpecialtyMap(especialidadId) {
+                try {
+                    const response = await fetch(`/api/mapa/campus`);
+                    const mapData = await response.json();
+                    
+                    // Encontrar edificios relacionados con la especialidad
+                    const relatedBuildings = [];
+                    for (const [edificioName, edificio] of Object.entries(mapData.edificios)) {
+                        if (edificio.especialidades.some(esp => esp.id === especialidadId)) {
+                            relatedBuildings.push({name: edificioName, ...edificio});
+                        }
+                    }
+                    
+                    let buildingsHTML = relatedBuildings.map(edificio => `
+                        <div style="padding: 10px; margin: 10px 0; background: #f5f5f5; border-radius: 8px;">
+                            <h4 style="margin: 0 0 10px 0;">${edificio.name}</h4>
+                            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                                ${edificio.areas.filter(area => area.especialidad_id === especialidadId).map(area => `
+                                    <div style="background: white; padding: 8px; border-radius: 6px; border-left: 3px solid #004AAD;">
+                                        <strong>${area.nombre}</strong><br>
+                                        <small>Piso ${area.piso} - ${area.salon}</small>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                    this.createModal(`Mapa - Ubicaciones`, `
+                        <div style="margin-bottom: 15px;">
+                            <button class="btn-back" onclick="this.closest('.modal').remove()" 
+                                    style="background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                                <i class="fas fa-arrow-left"></i> Regresar
+                            </button>
+                        </div>
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <h3><i class="fas fa-map-marked-alt"></i> Ubicaciones en el Plantel</h3>
+                            <p>Espacios donde se encuentra esta especialidad</p>
+                        </div>
+                        ${buildingsHTML}
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button class="btn btn-primary" onclick="navigation.showFullCampusMap()">
+                                <i class="fas fa-expand"></i> Ver Mapa Completo del Plantel
+                            </button>
+                        </div>
+                    `);
+                    
+                } catch (error) {
+                    console.error('Error cargando mapa:', error);
+                    this.showMessage('Error al cargar el mapa');
+                }
+            }
+
+            async showFullCampusMap() {
+                try {
+                    const response = await fetch('/api/mapa/campus');
+                    const mapData = await response.json();
+                    
+                    let allBuildingsHTML = Object.entries(mapData.edificios).map(([edificioName, edificio]) => `
+                        <div style="margin: 15px 0; padding: 15px; background: linear-gradient(135deg, #f8f9fa, #e9ecef); border-radius: 12px; border-left: 5px solid #004AAD;">
+                            <h4 style="margin: 0 0 10px 0; color: #004AAD;">${edificioName}</h4>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
+                                ${edificio.areas.map(area => `
+                                    <div style="background: white; padding: 10px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 5px;">
+                                            <div style="width: 12px; height: 12px; border-radius: 50%; background: ${mapData.edificios[edificioName].especialidades.find(esp => esp.id === area.especialidad_id)?.color || '#ccc'};"></div>
+                                            <strong style="font-size: 14px;">${area.nombre}</strong>
+                                        </div>
+                                        <small style="color: #666;">
+                                            Piso ${area.piso} - ${area.salon}<br>
+                                            Capacidad: ${area.capacidad} estudiantes
+                                        </small>
+                                        <div style="margin-top: 8px;">
+                                            <button onclick="navigation.openAreaVR('${area.especialidad_id}', '${area.id}')" 
+                                                    style="padding: 4px 8px; font-size: 11px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                                                VR
+                                            </button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                    this.createModal(`Mapa Completo del Plantel`, `
+                        <div style="margin-bottom: 15px;">
+                            <button class="btn-back" onclick="this.closest('.modal').remove()" 
+                                    style="background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                                <i class="fas fa-arrow-left"></i> Regresar al Menú
+                            </button>
+                        </div>
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <h3><i class="fas fa-university"></i> ${mapData.plantel.nombre}</h3>
+                            <p><i class="fas fa-map-marker-alt"></i> ${mapData.plantel.direccion}</p>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                                <div><strong>${mapData.total_edificios}</strong><br><small>Edificios</small></div>
+                                <div><strong>${mapData.total_especialidades}</strong><br><small>Especialidades</small></div>
+                                <div><strong>${mapData.plantel.total_estudiantes}</strong><br><small>Estudiantes</small></div>
+                                <div><strong>${mapData.plantel.total_docentes}</strong><br><small>Docentes</small></div>
+                            </div>
+                        </div>
+                        <div style="max-height: 400px; overflow-y: auto;">
+                            ${allBuildingsHTML}
+                        </div>
+                    `);
+                    
+                } catch (error) {
+                    console.error('Error cargando mapa completo:', error);
+                    this.showMessage('Error al cargar el mapa completo');
+                }
+            }
+
+            showSettings() {
+                this.createModal('Ajustes', `
+                    <div style="margin-bottom: 15px;">
+                        <button class="btn-back" onclick="this.closest('.modal').remove()" 
+                                style="background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                            <i class="fas fa-arrow-left"></i> Regresar
+                        </button>
+                    </div>
+                    <h3>Configuración</h3>
+                    <div class="settings-group">
+                        <label>Calidad Gráfica:</label>
+                        <select id="graphicsQuality">
+                            <option value="low">Baja</option>
+                            <option value="medium" selected>Media</option>
+                            <option value="high">Alta</option>
+                        </select>
+                    </div>
+                    <div class="settings-group">
+                        <label>Sonido:</label>
+                        <input type="checkbox" id="soundEnabled" checked>
+                    </div>
+                `);
+            }
+
+            showCredits() {
+                this.createModal('Créditos', `
+                    <div style="margin-bottom: 15px;">
+                        <button class="btn-back" onclick="this.closest('.modal').remove()" 
+                                style="background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                            <i class="fas fa-arrow-left"></i> Regresar
+                        </button>
+                    </div>
+                    <h3>Desarrollado por:</h3>
+                    <p>Equipo CETIS</p>
+                    <p>Versión 1.0</p>
+                    <p>© 2025 CETIS. Todos los derechos reservados.</p>
+                `);
+            }
+
+            createModal(title, content, customClass = '') {
+                const modal = document.createElement('div');
+                modal.className = `modal ${customClass}`;
+                
+                // Configurar tamaño responsivo para diferentes tipos de modales
+                const isLargeModal = customClass.includes('biology-vr-modal') || customClass.includes('programming-vr-modal');
+                
+                // Estilos responsivos mejorados
+                let modalContentStyle;
+                if (isLargeModal) {
+                    modalContentStyle = `
+                        max-width: 95vw; 
+                        width: 100%; 
+                        max-height: 95vh; 
+                        overflow-y: auto;
+                        margin: 2.5vh auto;
+                    `;
+                } else {
+                    modalContentStyle = `
+                        max-width: min(500px, 95vw); 
+                        width: 100%;
+                        max-height: 90vh;
+                        overflow-y: auto;
+                        margin: 5vh auto;
+                    `;
+                }
+                
+                modal.innerHTML = `
+                    <div class="modal-content" style="${modalContentStyle}">
+                        <div class="modal-header" style="
+                            display: flex; 
+                            justify-content: space-between; 
+                            align-items: center; 
+                            padding: 15px 20px; 
+                            border-bottom: 1px solid #eee;
+                            position: sticky;
+                            top: 0;
+                            background: white;
+                            z-index: 1;
+                        ">
+                            <h2 style="margin: 0; font-size: clamp(1.2rem, 4vw, 1.5rem);">${title}</h2>
+                            <span class="close-modal" style="
+                                cursor: pointer; 
+                                font-size: 24px; 
+                                color: #666;
+                                min-width: 44px;
+                                min-height: 44px;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                border-radius: 50%;
+                                transition: all 0.3s ease;
+                            ">&times;</span>
+                        </div>
+                        <div class="modal-body" style="padding: 20px;">
+                            ${content}
+                        </div>
+                    </div>
+                `;
+
+                document.body.appendChild(modal);
+
+                // Mejorar experiencia táctil en móviles
+                const closeBtn = modal.querySelector('.close-modal');
+                closeBtn.onclick = () => modal.remove();
+                
+                // Hover effects solo en dispositivos que soportan hover
+                if (window.matchMedia('(hover: hover)').matches) {
+                    closeBtn.addEventListener('mouseenter', () => {
+                        closeBtn.style.background = '#f0f0f0';
+                    });
+                    closeBtn.addEventListener('mouseleave', () => {
+                        closeBtn.style.background = 'transparent';
+                    });
+                }
+
+                // Cerrar al hacer clic fuera del modal
+                modal.onclick = (e) => {
+                    if (e.target === modal) {
+                        modal.remove();
+                    }
+                };
+
+                // Cerrar al hacer clic fuera
+                modal.onclick = (e) => {
+                    if (e.target === modal) {
+                        modal.remove();
+                    }
+                };
+            }
+
+            showMessage(message) {
+                const toast = document.createElement('div');
+                toast.className = 'toast-message';
+                toast.textContent = message;
+                document.body.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.remove();
+                }, 3000);
+            }
+        }
+
+        // Inicializar la navegación cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, initializing navigation...');
+            window.navigation = new NavigationManager();
+        });
+
+        // También inicializar si el DOM ya está cargado
+        if (document.readyState === 'loading') {
+            // DOM aún se está cargando, el evento DOMContentLoaded se disparará
+        } else {
+            // DOM ya está cargado
+            console.log('DOM already loaded, initializing navigation immediately...');
+            window.navigation = new NavigationManager();
+        }
+
+        // Añadir estilos dinámicamente para los nuevos elementos
+        const styles = document.createElement('style');
+        styles.textContent = `
+            .modal {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.5);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+                padding: 10px;
+                box-sizing: border-box;
+                backdrop-filter: blur(2px);
+                -webkit-backdrop-filter: blur(2px);
+            }
+
+            .modal-content {
+                background-color: var(--color-white);
+                border-radius: 12px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                max-height: 95vh;
+                overflow-y: auto;
+                position: relative;
+                animation: modalAppear 0.3s ease-out;
+                scrollbar-width: thin;
+                scrollbar-color: var(--color-primary) transparent;
+            }
+            
+            .modal-content::-webkit-scrollbar {
+                width: 6px;
+            }
+            
+            .modal-content::-webkit-scrollbar-track {
+                background: transparent;
+            }
+            
+            .modal-content::-webkit-scrollbar-thumb {
+                background: var(--color-primary);
+                border-radius: 3px;
+            }
+
+            @keyframes modalAppear {
+                from {
+                    opacity: 0;
+                    transform: scale(0.8) translateY(-20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: scale(1) translateY(0);
+                }
+            }
+
+            .modal-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 15px;
+                border-bottom: 1px solid var(--color-gray-dark);
+                padding-bottom: 15px;
+            }
+
+            .close-modal {
+                font-size: 24px;
+                cursor: pointer;
+                color: var(--color-text-light);
+                transition: all 0.3s ease;
+                border-radius: 50%;
+                width: 40px;
+                height: 40px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .close-modal:hover {
+                background-color: var(--color-gray);
+                color: var(--color-text);
+                transform: rotate(90deg);
+            }
+
+            .toast-message {
+                position: fixed;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background-color: var(--color-primary);
+                color: var(--color-white);
+                padding: 10px 20px;
+                border-radius: 5px;
+                z-index: 1000;
+            }
+
+            .settings-group {
+                margin: 15px 0;
+            }
+
+            .settings-group label {
+                display: block;
+                margin-bottom: 5px;
+            }
+
+            .settings-group select,
+            .settings-group input[type="checkbox"] {
+                margin-top: 5px;
+            }
+
+            .btn-back {
+                transition: all 0.3s ease;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+
+            .btn-back:hover {
+                background: #5a6268 !important;
+                transform: translateY(-1px);
+                box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            }
+
+            .btn-back:active {
+                transform: translateY(0);
+            }
+
+            /* Estilos para botones de voz */
+            .speech-btn {
+                transition: all 0.3s ease;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            }
+
+            .speech-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+                opacity: 0.9;
+            }
+
+            .speech-btn:active {
+                transform: translateY(0);
+                box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            }
+
+            /* Animación para cuando está hablando */
+            .speech-btn.speaking {
+                animation: pulse 1.5s infinite;
+            }
+
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.1); }
+                100% { transform: scale(1); }
+            }
+
+            /* Estilos para la tarjeta de especialidad */
+            .specialty-card:hover .speech-btn {
+                transform: scale(1.05);
+            }
+
+            /* Mejorar accesibilidad */
+            .speech-btn:focus {
+                outline: 2px solid #007bff;
+                outline-offset: 2px;
+            }
+        `;
+        document.head.appendChild(styles);
+
+        // Funciones simples para los botones del menú principal
+        function openVRSpecialties() {
+            console.log('openVRSpecialties called');
+            showSimpleModal('🌐 Explora CETIS 1 en 360°', `
+                <div style="padding: 25px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                    <div style="text-align: center; margin-bottom: 25px;">
+                        <h4 style="color: #004AAD; margin-bottom: 10px; font-size: 24px;">🥽 Experiencias Inmersivas en 360°</h4>
+                        <p style="color: #666; font-size: 16px; margin: 0;">Sumérgete en tours virtuales de nuestros laboratorios y talleres especializados</p>
+                        <div style="background: linear-gradient(90deg, #004AAD, #0066FF); height: 3px; width: 100px; margin: 15px auto; border-radius: 2px;"></div>
+                    </div>
+                    
+                    <div style="text-align: center; padding: 40px; margin: 25px 0;">
+                        <div style="background: linear-gradient(135deg, #e9ecef 0%, #f8f9fa 100%); border: 2px dashed #ccc; border-radius: 15px; padding: 40px;">
+                            <span style="font-size: 48px; margin-bottom: 20px; display: block;">🚧</span>
+                            <h3 style="color: #666; margin-bottom: 15px;">Sección en Construcción</h3>
+                            <p style="color: #999; font-size: 16px; margin: 0;">Los tours virtuales 360° estarán disponibles próximamente.</p>
+                        </div>
+                    </div>
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button onclick="closeModal()" style="background: linear-gradient(135deg, #004AAD, #0066FF); color: white; border: none; padding: 15px 30px; border-radius: 25px; cursor: pointer; font-size: 16px; font-weight: bold; box-shadow: 0 4px 15px rgba(0, 74, 173, 0.3); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(0, 74, 173, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0, 74, 173, 0.3)'">
+                            🔙 Regresar al Menú Principal
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+                            <p style="color: white; margin: 15px 0; font-size: 15px; line-height: 1.6;">Visita nuestro laboratorio de IA con GPUs de última generación y sistemas de machine learning avanzados.</p>
+                            <div style="background: rgba(255,255,255,0.15); padding: 12px; border-radius: 10px; margin: 15px 0;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <strong style="color: white; font-size: 13px;">🤖 Equipamiento:</strong>
+                                        <p style="color: rgba(255,255,255,0.9); margin: 5px 0 0 0; font-size: 12px;">GPUs NVIDIA, Servidores IA, Sensores IoT</p>
+                                    </div>
+                                    <div style="background: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 20px;">
+                                        <span style="color: white; font-size: 12px; font-weight: bold;">▶️ INICIAR TOUR</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #27AE60 0%, #2ECC71 100%); padding: 25px; border-radius: 15px; box-shadow: 0 8px 25px rgba(39, 174, 96, 0.3); cursor: pointer; transform: translateY(0); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 15px 40px rgba(39, 174, 96, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(39, 174, 96, 0.3)'" onclick="startVR360Tour('electromovilidad')">
+                            <div style="display: flex; align-items: center; margin-bottom: 18px;">
+                                <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 50%; margin-right: 20px;">
+                                    <span style="font-size: 28px;">🔋</span>
+                                </div>
+                                <div>
+                                    <h5 style="color: white; margin: 0; font-size: 20px; font-weight: bold;">Electromovilidad</h5>
+                                    <small style="color: rgba(255,255,255,0.9); font-size: 13px;">Lab. de Baterías • 360° VR</small>
+                                </div>
+                            </div>
+                            <p style="color: white; margin: 15px 0; font-size: 15px; line-height: 1.6;">Descubre nuestro laboratorio de electromovilidad con celdas de ion-litio y estaciones de carga inteligentes.</p>
+                            <div style="background: rgba(255,255,255,0.15); padding: 12px; border-radius: 10px; margin: 15px 0;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <strong style="color: white; font-size: 13px;">⚡ Equipamiento:</strong>
+                                        <p style="color: rgba(255,255,255,0.9); margin: 5px 0 0 0; font-size: 12px;">Baterías Li-ion, Cargadores, Inversores</p>
+                                    </div>
+                                    <div style="background: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 20px;">
+                                        <span style="color: white; font-size: 12px; font-weight: bold;">▶️ INICIAR TOUR</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #34495E 0%, #2C3E50 100%); padding: 25px; border-radius: 15px; box-shadow: 0 8px 25px rgba(52, 73, 94, 0.3); cursor: pointer; transform: translateY(0); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 15px 40px rgba(52, 73, 94, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(52, 73, 94, 0.3)'" onclick="startVR360Tour('robotica')">
+                            <div style="display: flex; align-items: center; margin-bottom: 18px;">
+                                <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 50%; margin-right: 20px;">
+                                    <span style="font-size: 28px;">🦾</span>
+                                </div>
+                                <div>
+                                    <h5 style="color: white; margin: 0; font-size: 20px; font-weight: bold;">Robótica y Automatización</h5>
+                                    <small style="color: rgba(255,255,255,0.9); font-size: 13px;">Lab. de Robótica • 360° VR</small>
+                                </div>
+                            </div>
+                            <p style="color: white; margin: 15px 0; font-size: 15px; line-height: 1.6;">Explora nuestro laboratorio de robótica industrial con brazos robóticos y sistemas de automatización avanzados.</p>
+                            <div style="background: rgba(255,255,255,0.15); padding: 12px; border-radius: 10px; margin: 15px 0;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <strong style="color: white; font-size: 13px;">🤖 Equipamiento:</strong>
+                                        <p style="color: rgba(255,255,255,0.9); margin: 5px 0 0 0; font-size: 12px;">Robots industriales, Kits robóticos</p>
+                                    </div>
+                                    <div style="background: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 20px;">
+                                        <span style="color: white; font-size: 12px; font-weight: bold;">▶️ INICIAR TOUR</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>>
+                            <div style="display: flex; align-items: center; margin-bottom: 18px;">
+                                <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 50%; margin-right: 20px;">
+                                    <span style="font-size: 28px;">⚡</span>
+                                </div>
+                                <div>
+                                    <h5 style="color: white; margin: 0; font-size: 20px; font-weight: bold;">Electricidad</h5>
+                                    <small style="color: rgba(255,255,255,0.9); font-size: 13px;">Taller Eléctrico • 360° VR</small>
+                                </div>
+                            </div>
+                            <p style="color: white; margin: 15px 0; font-size: 15px; line-height: 1.6;">Recorre nuestro taller de electricidad con simuladores de instalaciones y equipos industriales profesionales.</p>
+                            <div style="background: rgba(255,255,255,0.15); padding: 12px; border-radius: 10px; margin: 15px 0;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <strong style="color: white; font-size: 13px;">🔧 Equipamiento:</strong>
+                                        <p style="color: rgba(255,255,255,0.9); margin: 5px 0 0 0; font-size: 12px;">Tableros, Multímetros, Banco de pruebas</p>
+                                    </div>
+                                    <div style="background: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 20px;">
+                                        <span style="color: white; font-size: 12px; font-weight: bold;">▶️ INICIAR TOUR</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 25px; border-radius: 15px; box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3); cursor: pointer; transform: translateY(0); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 15px 40px rgba(102, 126, 234, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(102, 126, 234, 0.3)'" onclick="startVR360Tour('mecatronica')">
+                            <div style="display: flex; align-items: center; margin-bottom: 18px;">
+                                <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 50%; margin-right: 20px;">
+                                    <span style="font-size: 28px;">🤖</span>
+                                </div>
+                                <div>
+                                    <h5 style="color: white; margin: 0; font-size: 20px; font-weight: bold;">Mecatrónica</h5>
+                                    <small style="color: rgba(255,255,255,0.9); font-size: 13px;">Lab. de Robótica • 360° VR</small>
+                                </div>
+                            </div>
+                            <p style="color: white; margin: 15px 0; font-size: 15px; line-height: 1.6;">Descubre nuestro laboratorio de mecatrónica con robots industriales y sistemas de automatización avanzados.</p>
+
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); padding: 25px; border-radius: 15px; box-shadow: 0 8px 25px rgba(240, 147, 251, 0.3); cursor: pointer; transform: translateY(0); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 15px 40px rgba(240, 147, 251, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(240, 147, 251, 0.3)'" onclick="startVR360Tour('automotriz')">
+                            <div style="display: flex; align-items: center; margin-bottom: 18px;">
+                                <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 50%; margin-right: 20px;">
+                                    <span style="font-size: 28px;">🚗</span>
+                                </div>
+                                <div>
+                                    <h5 style="color: white; margin: 0; font-size: 20px; font-weight: bold;">Automotriz</h5>
+                                    <small style="color: rgba(255,255,255,0.9); font-size: 13px;">Taller Mecánico • 360° VR</small>
+                                </div>
+                            </div>
+                            <p style="color: white; margin: 15px 0; font-size: 15px; line-height: 1.6;">Visita nuestro taller automotriz completamente equipado con elevadores hidráulicos y herramientas especializadas.</p>
+                            <div style="background: rgba(255,255,255,0.15); padding: 12px; border-radius: 10px; margin: 15px 0;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <strong style="color: white; font-size: 13px;">🔩 Equipamiento:</strong>
+                                        <p style="color: rgba(255,255,255,0.9); margin: 5px 0 0 0; font-size: 12px;">Elevadores, Scanner OBD, Motores didácticos</p>
+                                    </div>
+                                    <div style="background: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 20px;">
+                                        <span style="color: white; font-size: 12px; font-weight: bold;">▶️ INICIAR TOUR</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); padding: 25px; border-radius: 15px; box-shadow: 0 8px 25px rgba(168, 237, 234, 0.3); cursor: pointer; transform: translateY(0); transition: all 0.3s ease; color: #2c3e50;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 15px 40px rgba(168, 237, 234, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(168, 237, 234, 0.3)'" onclick="startVR360Tour('comercio')">
+                            <div style="display: flex; align-items: center; margin-bottom: 18px;">
+                                <div style="background: rgba(44, 62, 80, 0.1); padding: 15px; border-radius: 50%; margin-right: 20px;">
+                                    <span style="font-size: 28px;">💼</span>
+                                </div>
+                                <div>
+                                    <h5 style="color: #2c3e50; margin: 0; font-size: 20px; font-weight: bold;">Comercio Internacional</h5>
+                                    <small style="color: #34495e; font-size: 13px;">Aula Especializada • 360° VR</small>
+                                </div>
+                            </div>
+                            <p style="color: #2c3e50; margin: 15px 0; font-size: 15px; line-height: 1.6;">Conoce nuestra aula de comercio internacional con simuladores aduanales y software especializado en logística.</p>
+                            <div style="background: rgba(44, 62, 80, 0.1); padding: 12px; border-radius: 10px; margin: 15px 0;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <strong style="color: #2c3e50; font-size: 13px;">📊 Equipamiento:</strong>
+                                        <p style="color: #34495e; margin: 5px 0 0 0; font-size: 12px;">Simuladores, Software SAP, Proyectores</p>
+                                    </div>
+                                    <div style="background: rgba(44, 62, 80, 0.2); padding: 8px 12px; border-radius: 20px;">
+                                        <span style="color: #2c3e50; font-size: 12px; font-weight: bold;">▶️ INICIAR TOUR</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #96fbc4 0%, #f9f586 100%); padding: 25px; border-radius: 15px; box-shadow: 0 8px 25px rgba(150, 251, 196, 0.3); cursor: pointer; transform: translateY(0); transition: all 0.3s ease; color: #2c3e50;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 15px 40px rgba(150, 251, 196, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(150, 251, 196, 0.3)'" onclick="startVR360Tour('soporte')">
+                            <div style="display: flex; align-items: center; margin-bottom: 18px;">
+                                <div style="background: rgba(44, 62, 80, 0.1); padding: 15px; border-radius: 50%; margin-right: 20px;">
+                                    <span style="font-size: 28px;">🔧</span>
+                                </div>
+                                <div>
+                                    <h5 style="color: #2c3e50; margin: 0; font-size: 20px; font-weight: bold;">Soporte y Mantenimiento de Equipo de Cómputo</h5>
+                                    <small style="color: #34495e; font-size: 13px;">Taller de Reparación • 360° VR</small>
+                                </div>
+                            </div>
+                            <p style="color: #2c3e50; margin: 15px 0; font-size: 15px; line-height: 1.6;">Explora nuestro taller de reparación y mantenimiento de equipos con estaciones de soldadura y herramientas especializadas.</p>
+                            <div style="background: rgba(44, 62, 80, 0.1); padding: 12px; border-radius: 10px; margin: 15px 0;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <strong style="color: #2c3e50; font-size: 13px;">🛠️ Equipamiento:</strong>
+                                        <p style="color: #34495e; margin: 5px 0 0 0; font-size: 12px;">Soldadura, Multímetros, Componentes</p>
+                                    </div>
+                                    <div style="background: rgba(44, 62, 80, 0.2); padding: 8px 12px; border-radius: 20px;">
+                                        <span style="color: #2c3e50; font-size: 12px; font-weight: bold;">▶️ INICIAR TOUR</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%); padding: 25px; border-radius: 15px; box-shadow: 0 8px 25px rgba(155, 89, 182, 0.3); cursor: pointer; transform: translateY(0); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 15px 40px rgba(155, 89, 182, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(155, 89, 182, 0.3)'" onclick="startVR360Tour('ia')">
+                            <div style="display: flex; align-items: center; margin-bottom: 18px;">
+                                <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 50%; margin-right: 20px;">
+                                    <span style="font-size: 28px;">🧠</span>
+                                </div>
+                                <div>
+                                    <h5 style="color: white; margin: 0; font-size: 20px; font-weight: bold;">Inteligencia Artificial</h5>
+                                    <small style="color: rgba(255,255,255,0.9); font-size: 13px;">Laboratorio de IA • 360° VR</small>
+                                </div>
+                            </div>
+                            <p style="color: white; margin: 15px 0; font-size: 15px; line-height: 1.6;">Visita nuestro laboratorio de IA con GPUs de última generación y sistemas de machine learning avanzados.</p>
+                            <div style="background: rgba(255,255,255,0.15); padding: 12px; border-radius: 10px; margin: 15px 0;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <strong style="color: white; font-size: 13px;">🤖 Equipamiento:</strong>
+                                        <p style="color: rgba(255,255,255,0.9); margin: 5px 0 0 0; font-size: 12px;">GPUs NVIDIA, Servidores IA, Sensores IoT</p>
+                                    </div>
+                                    <div style="background: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 20px;">
+                                        <span style="color: white; font-size: 12px; font-weight: bold;">▶️ INICIAR TOUR</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #27AE60 0%, #2ECC71 100%); padding: 25px; border-radius: 15px; box-shadow: 0 8px 25px rgba(39, 174, 96, 0.3); cursor: pointer; transform: translateY(0); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 15px 40px rgba(39, 174, 96, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(39, 174, 96, 0.3)'" onclick="startVR360Tour('electromovilidad')">
+                            <div style="display: flex; align-items: center; margin-bottom: 18px;">
+                                <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 50%; margin-right: 20px;">
+                                    <span style="font-size: 28px;">🔋</span>
+                                </div>
+                                <div>
+                                    <h5 style="color: white; margin: 0; font-size: 20px; font-weight: bold;">Electromovilidad</h5>
+                                    <small style="color: rgba(255,255,255,0.9); font-size: 13px;">Lab. de Baterías • 360° VR</small>
+                                </div>
+                            </div>
+                            <p style="color: white; margin: 15px 0; font-size: 15px; line-height: 1.6;">Descubre nuestro laboratorio de electromovilidad con celdas de ion-litio y estaciones de carga inteligentes.</p>
+                            <div style="background: rgba(255,255,255,0.15); padding: 12px; border-radius: 10px; margin: 15px 0;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <strong style="color: white; font-size: 13px;">⚡ Equipamiento:</strong>
+                                        <p style="color: rgba(255,255,255,0.9); margin: 5px 0 0 0; font-size: 12px;">Baterías Li-ion, Cargadores, Inversores</p>
+                                    </div>
+                                    <div style="background: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 20px;">
+                                        <span style="color: white; font-size: 12px; font-weight: bold;">▶️ INICIAR TOUR</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #34495E 0%, #2C3E50 100%); padding: 25px; border-radius: 15px; box-shadow: 0 8px 25px rgba(52, 73, 94, 0.3); cursor: pointer; transform: translateY(0); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 15px 40px rgba(52, 73, 94, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(52, 73, 94, 0.3)'" onclick="startVR360Tour('robotica')">
+                            <div style="display: flex; align-items: center; margin-bottom: 18px;">
+                                <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 50%; margin-right: 20px;">
+                                    <span style="font-size: 28px;">🤖</span>
+                                </div>
+                                <div>
+                                    <h5 style="color: white; margin: 0; font-size: 20px; font-weight: bold;">Robótica y Automatización</h5>
+                                    <small style="color: rgba(255,255,255,0.9); font-size: 13px;">Lab. de Robótica • 360° VR</small>
+                                </div>
+                            </div>
+                            <p style="color: white; margin: 15px 0; font-size: 15px; line-height: 1.6;">Explora nuestro laboratorio de robótica industrial con brazos robóticos y sistemas de automatización avanzados.</p>
+                            <div style="background: rgba(255,255,255,0.15); padding: 12px; border-radius: 10px; margin: 15px 0;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <strong style="color: white; font-size: 13px;">🤖 Equipamiento:</strong>
+                                        <p style="color: rgba(255,255,255,0.9); margin: 5px 0 0 0; font-size: 12px;">Robots industriales, Kits robóticos</p>
+                                    </div>
+                                    <div style="background: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 20px;">
+                                        <span style="color: white; font-size: 12px; font-weight: bold;">▶️ INICIAR TOUR</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button onclick="closeModal()" style="background: linear-gradient(135deg, #004AAD, #0066FF); color: white; border: none; padding: 15px 30px; border-radius: 25px; cursor: pointer; font-size: 16px; font-weight: bold; box-shadow: 0 4px 15px rgba(0, 74, 173, 0.3); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(0, 74, 173, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0, 74, 173, 0.3)'">
+                            🔙 Regresar al Menú Principal
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function openSpecialities() {
+            console.log('openSpecialities called');
+            showSimpleModal('🎓 Especialidades Técnicas CETIS 1', `
+                <div style="padding: 25px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                    <div style="text-align: center; margin-bottom: 25px;">
+                        <h4 style="color: #004AAD; margin-bottom: 10px; font-size: 24px;">🏆 Carreras Técnicas de Excelencia</h4>
+                        <p style="color: #666; font-size: 16px; margin: 0;">Forma tu futuro profesional con nuestras especialidades técnicas de nivel medio superior</p>
+                        <div style="background: linear-gradient(90deg, #004AAD, #0066FF); height: 3px; width: 80px; margin: 15px auto; border-radius: 2px;"></div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin: 25px 0;">
+                        
+                        <div style="background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%); padding: 20px; border-radius: 15px; box-shadow: 0 8px 25px rgba(78, 205, 196, 0.3); transform: translateY(0); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 12px 35px rgba(78, 205, 196, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(78, 205, 196, 0.3)'">
+                            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 50%; margin-right: 15px;">
+                                    <span style="font-size: 24px;">💻</span>
+                                </div>
+                                <div>
+                                    <h5 style="color: white; margin: 0; font-size: 18px; font-weight: bold;">Programación</h5>
+                                    <small style="color: rgba(255,255,255,0.9); font-size: 12px;">3 años • Modalidad: Técnico Profesional</small>
+                                </div>
+                            </div>
+                            <p style="color: white; margin: 10px 0; font-size: 14px; line-height: 1.5;">Desarrollo de software, aplicaciones web y móviles, bases de datos y sistemas informáticos</p>
+                            <div style="background: rgba(255,255,255,0.15); padding: 10px; border-radius: 8px; margin-top: 15px;">
+                                <strong style="color: white; font-size: 12px;">Campo laboral:</strong>
+                                <p style="color: rgba(255,255,255,0.9); margin: 5px 0 0 0; font-size: 11px;">Empresas de tecnología, desarrollo freelance, startups, departamentos de IT</p>
+                            </div>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%); padding: 20px; border-radius: 15px; box-shadow: 0 8px 25px rgba(255, 107, 53, 0.3); transform: translateY(0); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 12px 35px rgba(255, 107, 53, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(255, 107, 53, 0.3)'">
+                            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 50%; margin-right: 15px;">
+                                    <span style="font-size: 24px;">⚡</span>
+                                </div>
+                                <div>
+                                    <h5 style="color: white; margin: 0; font-size: 18px; font-weight: bold;">Electricidad</h5>
+                                    <small style="color: rgba(255,255,255,0.9); font-size: 12px;">3 años • Modalidad: Técnico Profesional</small>
+                                </div>
+                            </div>
+                            <p style="color: white; margin: 10px 0; font-size: 14px; line-height: 1.5;">Instalaciones eléctricas residenciales, comerciales e industriales, sistemas de control</p>
+                            <div style="background: rgba(255,255,255,0.15); padding: 10px; border-radius: 8px; margin-top: 15px;">
+                                <strong style="color: white; font-size: 12px;">Campo laboral:</strong>
+                                <p style="color: rgba(255,255,255,0.9); margin: 5px 0 0 0; font-size: 11px;">CFE, empresas constructoras, instalaciones industriales, autoempleo</p>
+                            </div>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; border-radius: 15px; box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3); transform: translateY(0); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 12px 35px rgba(102, 126, 234, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(102, 126, 234, 0.3)'">
+                            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 50%; margin-right: 15px;">
+                                    <span style="font-size: 24px;">🤖</span>
+                                </div>
+                                <div>
+                                    <h5 style="color: white; margin: 0; font-size: 18px; font-weight: bold;">Mecatrónica</h5>
+                                    <small style="color: rgba(255,255,255,0.9); font-size: 12px;">3 años • Modalidad: Técnico Profesional</small>
+                                </div>
+                            </div>
+                            <p style="color: white; margin: 10px 0; font-size: 14px; line-height: 1.5;">Automatización industrial, robótica, sistemas mecánicos y electrónicos integrados</p>
+                            <div style="background: rgba(255,255,255,0.15); padding: 10px; border-radius: 8px; margin-top: 15px;">
+                                <strong style="color: white; font-size: 12px;">Campo laboral:</strong>
+                                <p style="color: rgba(255,255,255,0.9); margin: 5px 0 0 0; font-size: 11px;">Industria automotriz, manufacturera, empresas de automatización</p>
+                            </div>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); padding: 20px; border-radius: 15px; box-shadow: 0 8px 25px rgba(240, 147, 251, 0.3); transform: translateY(0); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 12px 35px rgba(240, 147, 251, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(240, 147, 251, 0.3)'">
+                            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 50%; margin-right: 15px;">
+                                    <span style="font-size: 24px;">🚗</span>
+                                </div>
+                                <div>
+                                    <h5 style="color: white; margin: 0; font-size: 18px; font-weight: bold;">Mantenimiento Automotriz</h5>
+                                    <small style="color: rgba(255,255,255,0.9); font-size: 12px;">3 años • Modalidad: Técnico Profesional</small>
+                                </div>
+                            </div>
+                            <p style="color: white; margin: 10px 0; font-size: 14px; line-height: 1.5;">Diagnóstico, reparación y mantenimiento de vehículos, sistemas automotrices</p>
+                            <div style="background: rgba(255,255,255,0.15); padding: 10px; border-radius: 8px; margin-top: 15px;">
+                                <strong style="color: white; font-size: 12px;">Campo laboral:</strong>
+                                <p style="color: rgba(255,255,255,0.9); margin: 5px 0 0 0; font-size: 11px;">Talleres mecánicos, concesionarias, empresas de transporte</p>
+                            </div>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); padding: 20px; border-radius: 15px; box-shadow: 0 8px 25px rgba(168, 237, 234, 0.3); transform: translateY(0); transition: all 0.3s ease; color: #2c3e50;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 12px 35px rgba(168, 237, 234, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(168, 237, 234, 0.3)'">
+                            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                <div style="background: rgba(44, 62, 80, 0.1); padding: 12px; border-radius: 50%; margin-right: 15px;">
+                                    <span style="font-size: 24px;">💼</span>
+                                </div>
+                                <div>
+                                    <h5 style="color: #2c3e50; margin: 0; font-size: 18px; font-weight: bold;">Comercio Internacional y Aduanas</h5>
+                                    <small style="color: #34495e; font-size: 12px;">3 años • Modalidad: Técnico Profesional</small>
+                                </div>
+                            </div>
+                            <p style="color: #2c3e50; margin: 10px 0; font-size: 14px; line-height: 1.5;">Operaciones de comercio exterior, logística internacional, procesos aduaneros</p>
+                            <div style="background: rgba(44, 62, 80, 0.1); padding: 10px; border-radius: 8px; margin-top: 15px;">
+                                <strong style="color: #2c3e50; font-size: 12px;">Campo laboral:</strong>
+                                <p style="color: #34495e; margin: 5px 0 0 0; font-size: 11px;">Empresas importadoras/exportadoras, aduanas, logística</p>
+                            </div>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #96fbc4 0%, #f9f586 100%); padding: 20px; border-radius: 15px; box-shadow: 0 8px 25px rgba(150, 251, 196, 0.3); transform: translateY(0); transition: all 0.3s ease; color: #2c3e50;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 12px 35px rgba(150, 251, 196, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(150, 251, 196, 0.3)'">
+                            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                <div style="background: rgba(44, 62, 80, 0.1); padding: 12px; border-radius: 50%; margin-right: 15px;">
+                                    <span style="font-size: 24px;">🔧</span>
+                                </div>
+                                <div>
+                                    <h5 style="color: #2c3e50; margin: 0; font-size: 18px; font-weight: bold;">Soporte y Mantenimiento de Equipo de Cómputo</h5>
+                                    <small style="color: #34495e; font-size: 12px;">3 años • Modalidad: Técnico Profesional</small>
+                                </div>
+                            </div>
+                            <p style="color: #2c3e50; margin: 10px 0; font-size: 14px; line-height: 1.5;">Reparación y mantenimiento de equipos de cómputo, redes informáticas</p>
+                            <div style="background: rgba(44, 62, 80, 0.1); padding: 10px; border-radius: 8px; margin-top: 15px;">
+                                <strong style="color: #2c3e50; font-size: 12px;">Campo laboral:</strong>
+                                <p style="color: #34495e; margin: 5px 0 0 0; font-size: 11px;">Empresas de TI, soporte técnico, centros de servicio</p>
+                            </div>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%); padding: 20px; border-radius: 15px; box-shadow: 0 8px 25px rgba(155, 89, 182, 0.3); transform: translateY(0); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 12px 35px rgba(155, 89, 182, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(155, 89, 182, 0.3)'">
+                            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 50%; margin-right: 15px;">
+                                    <span style="font-size: 24px;">🧠</span>
+                                </div>
+                                <div>
+                                    <h5 style="color: white; margin: 0; font-size: 18px; font-weight: bold;">Inteligencia Artificial</h5>
+                                    <small style="color: rgba(255,255,255,0.9); font-size: 12px;">3 años • Modalidad: Técnico Profesional</small>
+                                </div>
+                            </div>
+                            <p style="color: white; margin: 10px 0; font-size: 14px; line-height: 1.5;">Desarrollo de sistemas inteligentes, machine learning, deep learning</p>
+                            <div style="background: rgba(255,255,255,0.15); padding: 10px; border-radius: 8px; margin-top: 15px;">
+                                <strong style="color: white; font-size: 12px;">Campo laboral:</strong>
+                                <p style="color: rgba(255,255,255,0.9); margin: 5px 0 0 0; font-size: 11px;">Empresas de tecnología, startups de IA, investigación</p>
+                            </div>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #27AE60 0%, #2ECC71 100%); padding: 20px; border-radius: 15px; box-shadow: 0 8px 25px rgba(39, 174, 96, 0.3); transform: translateY(0); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 12px 35px rgba(39, 174, 96, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(39, 174, 96, 0.3)'">
+                            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 50%; margin-right: 15px;">
+                                    <span style="font-size: 24px;">🔋</span>
+                                </div>
+                                <div>
+                                    <h5 style="color: white; margin: 0; font-size: 18px; font-weight: bold;">Electromovilidad</h5>
+                                    <small style="color: rgba(255,255,255,0.9); font-size: 12px;">3 años • Modalidad: Técnico Profesional</small>
+                                </div>
+                            </div>
+                            <p style="color: white; margin: 10px 0; font-size: 14px; line-height: 1.5;">Tecnologías de transporte eléctrico, sistemas de baterías, energías renovables</p>
+                            <div style="background: rgba(255,255,255,0.15); padding: 10px; border-radius: 8px; margin-top: 15px;">
+                                <strong style="color: white; font-size: 12px;">Campo laboral:</strong>
+                                <p style="color: rgba(255,255,255,0.9); margin: 5px 0 0 0; font-size: 11px;">Industria automotriz eléctrica, energías renovables</p>
+                            </div>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #34495E 0%, #2C3E50 100%); padding: 20px; border-radius: 15px; box-shadow: 0 8px 25px rgba(52, 73, 94, 0.3); transform: translateY(0); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 12px 35px rgba(52, 73, 94, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(52, 73, 94, 0.3)'">
+                            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 50%; margin-right: 15px;">
+                                    <span style="font-size: 24px;">🤖</span>
+                                </div>
+                                <div>
+                                    <h5 style="color: white; margin: 0; font-size: 18px; font-weight: bold;">Robótica y Automatización</h5>
+                                    <small style="color: rgba(255,255,255,0.9); font-size: 12px;">3 años • Modalidad: Técnico Profesional</small>
+                                </div>
+                            </div>
+                            <p style="color: white; margin: 10px 0; font-size: 14px; line-height: 1.5;">Diseño, programación y control de sistemas robóticos industriales</p>
+                            <div style="background: rgba(255,255,255,0.15); padding: 10px; border-radius: 8px; margin-top: 15px;">
+                                <strong style="color: white; font-size: 12px;">Campo laboral:</strong>
+                                <p style="color: rgba(255,255,255,0.9); margin: 5px 0 0 0; font-size: 11px;">Industria 4.0, manufactura inteligente, automatización</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 20px; border-radius: 15px; margin: 25px 0; text-align: center; color: white;">
+                        <h5 style="margin: 0 0 15px 0; font-size: 18px;">🌟 ¿Por qué elegir CETIS 1?</h5>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; text-align: left;">
+                            <div>
+                                <p style="margin: 5px 0; font-size: 14px;"><strong>✅ Certificación oficial SEP</strong></p>
+                                <p style="margin: 5px 0; font-size: 14px;"><strong>🏭 Convenios con empresas</strong></p>
+                            </div>
+                            <div>
+                                <p style="margin: 5px 0; font-size: 14px;"><strong>👨‍🏫 Docentes especializados</strong></p>
+                                <p style="margin: 5px 0; font-size: 14px;"><strong>🔬 Laboratorios equipados</strong></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 25px;">
+                        <button onclick="closeModal()" style="background: linear-gradient(135deg, #004AAD, #0066FF); color: white; border: none; padding: 15px 30px; border-radius: 25px; cursor: pointer; font-size: 16px; font-weight: bold; box-shadow: 0 4px 15px rgba(0, 74, 173, 0.3); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(0, 74, 173, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0, 74, 173, 0.3)'">
+                            🔙 Regresar al Menú Principal
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function openPlantelInfo() {
+            console.log('openPlantelInfo called');
+            showSimpleModal('🏫 Información del Plantel', `
+                <div style="padding: 20px;">
+                    <h4>CETIS 1 "Coronel Matilde Galicia Rioja"</h4>
+                    <div style="text-align: left; margin: 15px 0;">
+                        <p><strong>📍 Dirección:</strong> Av. Estanislao Ramírez Ruiz 301, Amp. Selene, Tláhuac, CDMX</p>
+                        <p><strong>📞 Teléfono:</strong> 55-2647-4400</p>
+                        <p><strong>📧 Email:</strong> cetis001@dgeti.sems.gob.mx</p>
+                        <p><strong>🕐 Horarios:</strong></p>
+                        <ul>
+                            <li>Matutino: 07:00 - 13:30</li>
+                            <li>Vespertino: 14:00 - 20:30</li>
+                        </ul>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 15px; margin: 20px 0;">
+                            <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                                <strong style="font-size: 1.5em; color: #004AAD;">1250</strong><br>
+                                <small>Estudiantes</small>
+                            </div>
+                            <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                                <strong style="font-size: 1.5em; color: #27AE60;">85</strong><br>
+                                <small>Docentes</small>
+                            </div>
+                            <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                                <strong style="font-size: 1.5em; color: #F39C12;">8</strong><br>
+                                <small>Especialidades</small>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="closeModal()" style="background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+                        🔙 Regresar al Menú
+                    </button>
+                </div>
+            `);
+        }
+
+        function openCampusMap() {
+            console.log('openCampusMap called');
+            showSimpleModal('🗺️ Mapa del Campus', `
+                <div style="padding: 20px;">
+                    <h4>Mapa Completo del CETIS 1</h4>
+                    <div style="margin: 20px 0;">
+                        <p>Vista general de las instalaciones y ubicación de especialidades:</p>
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 15px 0;">
+                            <h5>🏢 Distribución por Edificios:</h5>
+                            <div style="text-align: left; margin: 10px 0;">
+                                <p><strong>Edificio A:</strong> Electricidad y Talleres</p>
+                                <p><strong>Edificio B:</strong> Programación y Laboratorios de Cómputo</p>
+                                <p><strong>Edificio C:</strong> Mecatrónica y Automatización</p>
+                                <p><strong>Edificio D:</strong> Automotriz</p>
+                                <p><strong>Edificio E:</strong> Comercio Internacional</p>
+                                <p><strong>Edificio F:</strong> Administración y Dirección</p>
+                            </div>
+                        </div>
+                        <div style="background: #e8f5e8; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                            <p><strong>📍 Ubicación:</strong> Tláhuac, Ciudad de México</p>
+                            <p><strong>🚌 Acceso:</strong> Transporte público disponible</p>
+                            <p><strong>🚗 Estacionamiento:</strong> Disponible para visitantes</p>
+                        </div>
+                    </div>
+                    <button onclick="closeModal()" style="background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+                        🔙 Regresar al Menú
+                    </button>
+                </div>
+            `);
+        }
+
+        // Función para mostrar modales simples
+        function showSimpleModal(title, content) {
+            // Eliminar modal existente
+            const existing = document.querySelector('.simple-modal');
+            if (existing) existing.remove();
+
+            // Crear modal
+            const modal = document.createElement('div');
+            modal.className = 'simple-modal';
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.8);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+            `;
+
+            modal.innerHTML = `
+                <div style="background: white; padding: 0; border-radius: 15px; max-width: 90%; max-height: 80%; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+                    <div style="background: linear-gradient(135deg, #004AAD, #0066FF); color: white; padding: 15px; border-radius: 15px 15px 0 0; text-align: center;">
+                        <h3 style="margin: 0;">${title}</h3>
+                    </div>
+                    ${content}
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+
+            // Cerrar al hacer clic fuera
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+        }
+
+        // Función para cerrar modal
+        function closeModal() {
+            const modal = document.querySelector('.simple-modal');
+            if (modal) modal.remove();
+        }
+
+        // Función para iniciar tour VR 360°
+        function startVR360Tour(specialty) {
+            console.log('Iniciando tour VR 360° para:', specialty);
+            
+            // Mostrar modal de carga mientras se prepara el tour VR
+            showSimpleModal('🌐 Cargando Experiencia 360°', `
+                <div style="padding: 40px; text-align: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 15px;">
+                    <div style="font-size: 48px; margin-bottom: 20px;">🥽</div>
+                    <h4 style="color: white; margin-bottom: 15px;">Preparando tu experiencia inmersiva...</h4>
+                    <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px; margin: 20px 0;">
+                        <p style="margin: 0; font-size: 16px;"><strong>Especialidad seleccionada:</strong> ${specialty.charAt(0).toUpperCase() + specialty.slice(1)}</p>
+                    </div>
+                    
+                    <div style="margin: 25px 0;">
+                        <div style="background: rgba(255,255,255,0.3); height: 6px; border-radius: 3px; overflow: hidden;">
+                            <div id="progressBar" style="background: white; height: 100%; width: 0%; transition: width 0.5s ease; border-radius: 3px;"></div>
+                        </div>
+                        <p style="margin: 10px 0 0 0; font-size: 14px; color: rgba(255,255,255,0.9);" id="loadingText">Inicializando cámaras 360°...</p>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.15); padding: 15px; border-radius: 10px; margin: 20px 0;">
+                        <h6 style="color: white; margin: 0 0 10px 0;">💡 Mientras cargas...</h6>
+                        <div style="text-align: left; font-size: 13px;">
+                            <p style="margin: 5px 0;">• Usa tu mouse o dedo para mirar en todas las direcciones</p>
+                            <p style="margin: 5px 0;">• Haz clic en los puntos interactivos para más información</p>
+                            <p style="margin: 5px 0;">• Presiona ESC en cualquier momento para salir</p>
+                        </div>
+                    </div>
+
+                    <button onclick="closeModal()" style="background: rgba(255,255,255,0.2); color: white; border: 2px solid white; padding: 10px 20px; border-radius: 25px; cursor: pointer; font-size: 14px; margin-top: 20px; transition: all 0.3s ease;" onmouseover="this.style.background='rgba(255,255,255,0.3)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">
+                        ❌ Cancelar
+                    </button>
+                </div>
+            `);
+
+            // Simular progreso de carga
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += Math.random() * 25;
+                if (progress > 100) progress = 100;
+                
+                const progressBar = document.getElementById('progressBar');
+                const loadingText = document.getElementById('loadingText');
+                
+                if (progressBar) progressBar.style.width = progress + '%';
+                
+                if (loadingText) {
+                    if (progress < 30) {
+                        loadingText.textContent = 'Inicializando cámaras 360°...';
+                    } else if (progress < 60) {
+                        loadingText.textContent = 'Cargando escenario virtual...';
+                    } else if (progress < 90) {
+                        loadingText.textContent = 'Configurando audio espacial...';
+                    } else {
+                        loadingText.textContent = '¡Listo para la experiencia!';
+                    }
+                }
+                
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                    setTimeout(() => {
+                        // Aquí se iniciaría la experiencia VR real
+                        showVRExperience(specialty);
+                    }, 1000);
+                }
+            }, 300);
+        }
+
+        function showVRExperience(specialty) {
+            const specialtyNames = {
+                'programacion': 'Laboratorio de Programación',
+                'electricidad': 'Taller Eléctrico',
+                'mecatronica': 'Laboratorio de Mecatrónica',
+                'automotriz': 'Taller Automotriz',
+                'comercio': 'Aula de Comercio Internacional',
+                'soporte': 'Taller de Soporte y Mantenimiento'
+            };
+            
+            showSimpleModal('🥽 Experiencia VR - ' + specialty.charAt(0).toUpperCase() + specialty.slice(1), `
+                <div style="padding: 0; background: #000; border-radius: 15px; overflow: hidden; position: relative;">
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 15px; color: white; text-align: center;">
+                        <h4 style="margin: 0; font-size: 18px;">🌐 Tour Virtual 360° - ${specialtyNames[specialty] || specialty}</h4>
+                    </div>
+                    
+                    <div style="padding: 30px; text-align: center; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; min-height: 300px; display: flex; flex-direction: column; justify-content: center;">
+                        <div style="font-size: 64px; margin-bottom: 20px;">🥽</div>
+                        <h5 style="color: white; margin-bottom: 15px;">¡Experiencia VR Disponible Próximamente!</h5>
+                        <p style="color: rgba(255,255,255,0.9); margin: 15px 0; font-size: 16px; line-height: 1.6;">
+                            Estamos preparando una experiencia inmersiva completa de nuestro ${specialtyNames[specialty] || specialty} 
+                            en realidad virtual 360°.
+                        </p>
+                        
+                        <div style="background: rgba(255,255,255,0.15); padding: 20px; border-radius: 10px; margin: 25px 0;">
+                            <h6 style="color: white; margin: 0 0 15px 0;">🚀 Próximas características:</h6>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; text-align: left;">
+                                <div>
+                                    <p style="margin: 5px 0; font-size: 14px;">• 📹 Video 360° en alta definición</p>
+                                    <p style="margin: 5px 0; font-size: 14px;">• 🎧 Audio espacial inmersivo</p>
+                                </div>
+                                <div>
+                                    <p style="margin: 5px 0; font-size: 14px;">• 👆 Puntos interactivos informativos</p>
+                                    <p style="margin: 5px 0; font-size: 14px;">• 📱 Compatible con dispositivos VR</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: rgba(255, 193, 7, 0.2); border: 2px solid #ffc107; padding: 15px; border-radius: 10px; margin: 20px 0;">
+                            <p style="margin: 0; color: #ffc107; font-size: 14px;">
+                                <strong>💡 Mientras tanto:</strong> Visita físicamente nuestras instalaciones para conocer de primera mano nuestros laboratorios y talleres especializados.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div style="padding: 20px; background: #f8f9fa; text-align: center;">
+                        <button onclick="closeModal()" style="background: linear-gradient(135deg, #004AAD, #0066FF); color: white; border: none; padding: 15px 30px; border-radius: 25px; cursor: pointer; font-size: 16px; font-weight: bold; box-shadow: 0 4px 15px rgba(0, 74, 173, 0.3); transition: all 0.3s ease; margin-right: 15px;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                            🔙 Regresar al Menú
+                        </button>
+                        <button onclick="openVRSpecialties()" style="background: linear-gradient(135deg, #28a745, #20c997); color: white; border: none; padding: 15px 30px; border-radius: 25px; cursor: pointer; font-size: 16px; font-weight: bold; box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                            🔄 Elegir Otra Especialidad
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+
+        // Funciones del footer
+        function openSettings() {
+            console.log('openSettings called');
+            showSimpleModal('⚙️ Configuración', `
+                <div style="padding: 20px;">
+                    <h4>Configuración de la Aplicación</h4>
+                    <div style="text-align: left; margin: 15px 0;">
+                        <div style="margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                            <h5>🔊 Audio y Sonido</h5>
+                            <label style="display: block; margin: 10px 0;">
+                                <input type="checkbox" checked> Efectos de sonido
+                            </label>
+                            <label style="display: block; margin: 10px 0;">
+                                <input type="checkbox" checked> Narración de voz
+                            </label>
+                        </div>
+                        <div style="margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                            <h5>📱 Calidad Visual</h5>
+                            <select style="width: 100%; padding: 8px; margin: 5px 0;">
+                                <option selected>Alta calidad</option>
+                                <option>Calidad media</option>
+                                <option>Calidad básica</option>
+                            </select>
+                        </div>
+                        <div style="margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                            <h5>🌐 Conexión</h5>
+                            <label style="display: block; margin: 10px 0;">
+                                <input type="checkbox"> Modo ahorro de datos
+                            </label>
+                        </div>
+                    </div>
+                    <button onclick="closeModal()" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+                        💾 Guardar y Cerrar
+                    </button>
+                </div>
+            `);
+        }
+
+        function openCredits() {
+            console.log('openCredits called');
+            showSimpleModal('👥 Créditos', `
+                <div style="padding: 20px;">
+                    <h4>Créditos y Desarrolladores</h4>
+                    <div style="text-align: center; margin: 20px 0;">
+                        <h5>📱 App CETIS 1 - Versión 1.0</h5>
+                        <p style="color: #666;">Aplicación de Realidad Aumentada y Tours 360°</p>
+                    </div>
+                    <div style="text-align: left; margin: 15px 0;">
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <h5>🏫 Desarrollado para:</h5>
+                            <p><strong>Centro de Estudios Tecnológicos Industrial y de Servicios No. 1</strong></p>
+                            <p>"Coronel Matilde Galicia Rioja"</p>
+                            <p>Tláhuac, Ciudad de México</p>
+                        </div>
+                        <div style="background: #e8f5e8; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <h5>⚡ Tecnologías Utilizadas:</h5>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <div>
+                                    <p>• HTML5 & CSS3</p>
+                                    <p>• JavaScript</p>
+                                    <p>• Python Flask</p>
+                                </div>
+                                <div>
+                                    <p>• WebGL & AR.js</p>
+                                    <p>• A-Frame VR</p>
+                                    <p>• Responsive Design</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin: 10px 0; text-align: center;">
+                            <p><strong>🎯 Objetivo:</strong> Promover las especialidades técnicas mediante tecnologías inmersivas</p>
+                            <p style="font-size: 12px; color: #666;">© 2025 CETIS 1 - Desarrollado con ❤️ para la educación técnica</p>
+                        </div>
+                    </div>
+                    <button onclick="closeModal()" style="background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+                        🔙 Cerrar
+                    </button>
+                </div>
+            `);
+        }
+
+        function openHelp() {
+            console.log('openHelp called');
+            showSimpleModal('❓ Ayuda', `
+                <div style="padding: 20px;">
+                    <h4>Cómo usar la App CETIS 1</h4>
+                    <div style="text-align: left; margin: 15px 0;">
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <h5>🎯 Funciones Principales</h5>
+                            <p><strong>🔍 Explorar en 360°:</strong> Tours virtuales inmersivos de laboratorios</p>
+                            <p><strong>🎓 Especialidades:</strong> Información detallada de cada carrera técnica</p>
+                            <p><strong>ℹ️ Información General:</strong> Datos del plantel y contacto</p>
+                            <p><strong>🗺️ Mapa del Campus:</strong> Ubicaciones y distribución</p>
+                        </div>
+                        <div style="background: #e8f5e8; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <h5>💡 Consejos de Uso</h5>
+                            <p>• Asegúrate de tener buena conexión WiFi</p>
+                            <p>• Permite acceso a cámara para funciones AR</p>
+                            <p>• Usa auriculares para mejor experiencia de audio</p>
+                            <p>• Navega con los botones "Regresar" para volver</p>
+                        </div>
+                        <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <h5>🔧 Solución de Problemas</h5>
+                            <p>• Si algo no funciona, recarga la página</p>
+                            <p>• Verifica que JavaScript esté habilitado</p>
+                            <p>• Usa navegadores modernos (Chrome, Firefox, Safari)</p>
+                        </div>
+                    </div>
+                    <button onclick="closeModal()" style="background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+                        🔙 Cerrar Ayuda
+                    </button>
+                </div>
+            `);
+        }
+
+    </script>
+</body>
+</html>

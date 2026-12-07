@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="500" height="500" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+    <!-- Fondo circular -->
+    <circle cx="250" cy="250" r="240" fill="#004AAD"/>
+    <circle cx="250" cy="250" r="220" fill="#FFFFFF"/>
+    <circle cx="250" cy="250" r="200" fill="#004AAD"/>
+    
+    <!-- Texto CETIS -->
+    <text x="250" y="220" font-family="Arial Black, sans-serif" font-size="80" fill="#FFFFFF" text-anchor="middle">CETIS</text>
+    <text x="250" y="300" font-family="Arial, sans-serif" font-size="60" fill="#FFC107" text-anchor="middle">RA-VR</text>
+    
+    <!-- Decoración -->
+    <circle cx="250" cy="250" r="180" fill="none" stroke="#FFC107" stroke-width="4" stroke-dasharray="10,10"/>
+    
+    <!-- Íconos representativos -->
+    <path d="M180,150 h40 v40 h-40 z" fill="#FFC107" transform="rotate(45 200 170)"/>
+    <path d="M280,150 h40 v40 h-40 z" fill="#FFC107" transform="rotate(45 300 170)"/>
+    
+    <!-- Líneas decorativas -->
+    <path d="M100,250 h300" stroke="#FFFFFF" stroke-width="2" opacity="0.3"/>
+    <path d="M250,100 v300" stroke="#FFFFFF" stroke-width="2" opacity="0.3"/>
+</svg>

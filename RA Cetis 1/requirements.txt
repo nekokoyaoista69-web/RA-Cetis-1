@@ -1,0 +1,7 @@
+# Dependencias para RA-CETIS1
+Flask==2.3.3
+requests==2.31.0
+
+# Opcional para desarrollo
+pytest==7.4.2
+pylint==2.17.5

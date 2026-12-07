@@ -1,0 +1,442 @@
+/* Estilos avanzados para RA-CETIS1 */
+
+/* Variables CSS adicionales */
+:root {
+    --transition-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+    --animation-duration: 0.3s;
+    --border-radius-xl: 24px;
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    --blur-backdrop: blur(20px);
+}
+
+/* Mejoras en la tipografía */
+.title {
+    background: linear-gradient(
+        45deg,
+        #ffffff 0%,
+        #f0f0f0 25%,
+        #ffffff 50%,
+        #e0e0e0 75%,
+        #ffffff 100%
+    );
+    background-size: 400% 400%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientShift 3s ease-in-out infinite;
+}
+
+@keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+/* Efectos de partículas en el fondo */
+.splash-screen::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+        radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 75% 75%, rgba(198, 170, 118, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+    animation: particleFloat 15s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes particleFloat {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+}
+
+/* Efectos mejorados para los elementos del menú */
+.menu-item {
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: var(--blur-backdrop);
+    -webkit-backdrop-filter: var(--blur-backdrop);
+}
+
+.menu-item::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.4),
+        transparent
+    );
+    transition: left 0.6s ease;
+}
+
+.menu-item:hover::after {
+    left: 100%;
+}
+
+/* Efectos 3D para botones */
+.btn {
+    transform-style: preserve-3d;
+    perspective: 1000px;
+}
+
+.btn::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 100%;
+    background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.2),
+        rgba(0, 0, 0, 0.4)
+    );
+    transform: rotateX(90deg);
+    transform-origin: top;
+    transition: all var(--animation-duration) var(--transition-smooth);
+}
+
+.btn:hover::after {
+    transform: rotateX(45deg) translateZ(-10px);
+}
+
+/* Animaciones de entrada mejoradas */
+.menu-item:nth-child(1) { animation-delay: 0.1s; }
+.menu-item:nth-child(2) { animation-delay: 0.2s; }
+.menu-item:nth-child(3) { animation-delay: 0.3s; }
+.menu-item:nth-child(4) { animation-delay: 0.4s; }
+
+/* Efectos de hover avanzados */
+.menu-item:hover {
+    background: 
+        linear-gradient(
+            135deg,
+            var(--color-white) 0%,
+            rgba(255, 255, 255, 0.95) 50%,
+            var(--color-gray) 100%
+        );
+    box-shadow: 
+        var(--shadow-xl),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* Mejoras en los iconos */
+.menu-item i {
+    position: relative;
+    display: inline-block;
+    transform-style: preserve-3d;
+}
+
+.menu-item:hover i:not(.mini-icon) {
+    animation: iconBounce 0.6s ease-in-out;
+}
+
+@keyframes iconBounce {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    25% { transform: scale(1.1) rotate(-5deg); }
+    50% { transform: scale(1.2) rotate(10deg); }
+    75% { transform: scale(1.1) rotate(-5deg); }
+}
+
+/* Efectos de texto dinámicos */
+.menu-item h3 {
+    position: relative;
+    overflow: hidden;
+}
+
+.menu-item h3::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: -100%;
+    width: 100%;
+    height: 2px;
+    background: var(--gradient-accent);
+    transition: left 0.4s ease;
+}
+
+.menu-item:hover h3::after {
+    left: 0;
+}
+
+/* Estilos para modales mejorados */
+.modal {
+    backdrop-filter: var(--blur-backdrop);
+    -webkit-backdrop-filter: var(--blur-backdrop);
+    animation: modalFadeIn 0.3s ease-out;
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+        backdrop-filter: blur(0px);
+    }
+    to {
+        opacity: 1;
+        backdrop-filter: var(--blur-backdrop);
+    }
+}
+
+.modal-content {
+    transform: scale(0.9);
+    animation: modalSlideUp 0.3s var(--transition-smooth) forwards;
+    box-shadow: var(--shadow-xl);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+@keyframes modalSlideUp {
+    to {
+        transform: scale(1);
+    }
+}
+
+/* Efectos de carga mejorados */
+.loading-animation {
+    position: relative;
+}
+
+.loading-animation::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 80px;
+    height: 80px;
+            border: 3px solid rgba(198, 170, 118, 0.3);
+    border-radius: 50%;
+    border-top-color: var(--color-accent);
+    animation: loadingRing 1.5s linear infinite;
+    transform: translate(-50%, -50%);
+}
+
+@keyframes loadingRing {
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Efectos de scroll suaves */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Estilos para elementos interactivos */
+.interactive-element {
+    cursor: pointer;
+    transition: all var(--animation-duration) var(--transition-smooth);
+    user-select: none;
+}
+
+.interactive-element:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+.interactive-element:active {
+    transform: translateY(0);
+    filter: brightness(0.95);
+}
+
+/* Efectos de notificaciones */
+.toast-message {
+    backdrop-filter: var(--blur-backdrop);
+    -webkit-backdrop-filter: var(--blur-backdrop);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: var(--shadow-lg);
+    animation: toastSlideIn 0.3s var(--transition-smooth);
+}
+
+@keyframes toastSlideIn {
+    from {
+        transform: translateX(100%) scale(0.8);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+    }
+}
+
+/* Efectos de progreso */
+.progress-indicator {
+    position: relative;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+
+.progress-indicator::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.4),
+        transparent
+    );
+    animation: progressShimmer 2s linear infinite;
+}
+
+@keyframes progressShimmer {
+    to { left: 100%; }
+}
+
+/* Mejoras responsive */
+@media (max-width: 768px) {
+    .menu-item {
+        padding: 20px;
+    }
+    
+    .menu-item i {
+        font-size: 2.5rem;
+    }
+    
+    .modal-content {
+        margin: 20px;
+        max-height: calc(100vh - 40px);
+        overflow-y: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .title {
+        font-size: 2.5rem;
+    }
+    
+    .menu-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .footer nav {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .btn {
+        padding: 10px 16px;
+        font-size: 14px;
+    }
+}
+
+/* Efectos de accesibilidad */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Modo oscuro (preparado para futuras implementaciones) */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --color-white: #1a1a1a;
+        --color-gray: #2d2d2d;
+        --color-gray-dark: #404040;
+        --color-text: #ffffff;
+        --color-text-light: #cccccc;
+    }
+}
+
+/* Estilos para elementos específicos de AR/VR */
+.ar-indicator,
+.vr-indicator {
+    position: fixed;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    background: rgba(76, 175, 80, 0.9);
+    color: white;
+    padding: 10px;
+    border-radius: 50%;
+    font-size: 1.5em;
+    animation: pulse 2s infinite;
+    z-index: 1000;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.ar-indicator:hover,
+.vr-indicator:hover {
+    background: rgba(76, 175, 80, 1);
+    transform: translateY(-50%) scale(1.1);
+}
+
+/* Efectos para elementos de especialidades */
+.specialty-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    color: white;
+    margin: 2px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.specialty-badge:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Animaciones de elementos */
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+.slide-up {
+    animation: slideUp 0.5s ease-out;
+}
+
+.bounce-in {
+    animation: bounceIn 0.6s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from { 
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to { 
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes bounceIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+    70% {
+        transform: scale(0.9);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}

@@ -1,0 +1,54 @@
+<svg width="600" height="400" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="600" fill="#f4f4f4" />
+  <!-- Título -->
+  <text x="400" y="50" font-size="36" font-family="Poppins, Arial" fill="#004AAD" text-anchor="middle" font-weight="bold">CETIS 1 - Mapa General</text>
+  <!-- Leyenda -->
+  <rect x="600" y="80" width="180" height="180" rx="16" fill="#fff" stroke="#004AAD" stroke-width="2" />
+  <text x="690" y="110" font-size="18" font-family="Poppins, Arial" fill="#004AAD" text-anchor="middle">Leyenda</text>
+  <rect x="610" y="130" width="20" height="20" fill="#FFC107" stroke="#004AAD" stroke-width="1" />
+  <text x="640" y="145" font-size="14" font-family="Poppins, Arial" fill="#222">Edificio</text>
+  <rect x="610" y="160" width="20" height="20" fill="#FFD54F" stroke="#004AAD" stroke-width="1" />
+  <text x="640" y="175" font-size="14" font-family="Poppins, Arial" fill="#222">Laboratorio</text>
+  <rect x="610" y="190" width="20" height="20" fill="#0066FF" stroke="#004AAD" stroke-width="1" />
+  <text x="640" y="205" font-size="14" font-family="Poppins, Arial" fill="#222">Aulas</text>
+  <rect x="610" y="220" width="20" height="20" fill="#003380" stroke="#004AAD" stroke-width="1" />
+  <text x="640" y="235" font-size="14" font-family="Poppins, Arial" fill="#222">Talleres</text>
+  <ellipse cx="620" cy="260" rx="10" ry="7" fill="#4CAF50" />
+  <text x="640" y="265" font-size="14" font-family="Poppins, Arial" fill="#222">Áreas verdes</text>
+  <rect x="610" y="280" width="20" height="20" fill="#bbb" stroke="#004AAD" stroke-width="1" />
+  <text x="640" y="295" font-size="14" font-family="Poppins, Arial" fill="#222">Estacionamiento</text>
+  <!-- Edificios -->
+  <rect x="100" y="120" width="160" height="80" rx="12" fill="#FFC107" stroke="#004AAD" stroke-width="3" />
+  <text x="180" y="165" font-size="20" font-family="Poppins, Arial" fill="#222" text-anchor="middle">Edificio A</text>
+  <rect x="300" y="120" width="160" height="80" rx="12" fill="#FFC107" stroke="#004AAD" stroke-width="3" />
+  <text x="380" y="165" font-size="20" font-family="Poppins, Arial" fill="#222" text-anchor="middle">Edificio B</text>
+  <!-- Laboratorio -->
+  <rect x="500" y="120" width="120" height="60" rx="10" fill="#FFD54F" stroke="#004AAD" stroke-width="2" />
+  <text x="560" y="155" font-size="16" font-family="Poppins, Arial" fill="#222" text-anchor="middle">Laboratorio</text>
+  <!-- Aulas -->
+  <rect x="100" y="240" width="180" height="60" rx="10" fill="#0066FF" stroke="#004AAD" stroke-width="2" />
+  <text x="190" y="275" font-size="18" font-family="Poppins, Arial" fill="#fff" text-anchor="middle">Aulas</text>
+  <!-- Talleres -->
+  <rect x="320" y="240" width="200" height="60" rx="10" fill="#003380" stroke="#004AAD" stroke-width="2" />
+  <text x="420" y="275" font-size="18" font-family="Poppins, Arial" fill="#fff" text-anchor="middle">Talleres</text>
+  <!-- Cafetería -->
+  <rect x="550" y="240" width="70" height="40" rx="8" fill="#FFC107" stroke="#004AAD" stroke-width="2" />
+  <text x="585" y="265" font-size="14" font-family="Poppins, Arial" fill="#222" text-anchor="middle">Cafetería</text>
+  <!-- Áreas verdes -->
+  <ellipse cx="250" cy="400" rx="60" ry="30" fill="#4CAF50" opacity="0.7" />
+  <text x="250" y="405" font-size="14" font-family="Poppins, Arial" fill="#fff" text-anchor="middle">Áreas verdes</text>
+  <!-- Estacionamiento -->
+  <rect x="600" y="400" width="120" height="60" rx="10" fill="#bbb" stroke="#004AAD" stroke-width="2" />
+  <text x="660" y="435" font-size="16" font-family="Poppins, Arial" fill="#222" text-anchor="middle">Estacionamiento</text>
+  <!-- Cancha -->
+  <ellipse cx="500" cy="400" rx="50" ry="25" fill="#004AAD" opacity="0.2" />
+  <text x="500" y="405" font-size="14" font-family="Poppins, Arial" fill="#004AAD" text-anchor="middle">Cancha</text>
+  <!-- Entrada -->
+  <rect x="80" y="500" width="80" height="30" rx="8" fill="#FFC107" stroke="#004AAD" stroke-width="2" />
+  <text x="120" y="520" font-size="14" font-family="Poppins, Arial" fill="#222" text-anchor="middle">Entrada</text>
+  <!-- Rutas -->
+  <polyline points="120,515 120,400 250,400" stroke="#004AAD" stroke-width="6" fill="none" stroke-dasharray="12 8" />
+  <polyline points="660,430 660,180 380,180" stroke="#004AAD" stroke-width="6" fill="none" stroke-dasharray="12 8" />
+  <!-- Pie de página -->
+  <text x="400" y="580" font-size="12" font-family="Poppins, Arial" fill="#666" text-anchor="middle">Diseño profesional - CETIS 1</text>
+</svg>
